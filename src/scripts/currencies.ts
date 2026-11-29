@@ -24,17 +24,19 @@ interface CurrencyItem {
 type CurrencyName = keyof typeof Currencies;
 
 const Currencies = {
-  'Money': createCurrency('Basic', moneyIcon, "#529b5d",
-    'text-green-600 font-medium font-[Comic+Neue]', Decimal(0)
+  Money: createCurrency('Money', 
+    'Basic', moneyIcon, "#529b5d",
+    'text-green-600 font-medium font-[Comic+Neue]'
   ),
-  'Crystals': createCurrency('Basic', crystalsIcon, "#9261ce",
-    'text-purple-600 font-medium font-[Jost]', Decimal(0)
+  Crystals: createCurrency('Crystals', 
+    'Basic', crystalsIcon, "#9261ce",
+    'text-purple-600 font-medium font-[Jost]'
   ),
 } satisfies Record<string, CurrencyItem>;
 
-function createCurrency(category: string, icon: string, particleColor: string, className: string, value: Decimal.Instance): CurrencyItem {
+function createCurrency(name: string, category: string, icon: string, particleColor: string, className: string): CurrencyItem {
   return {
-    Value: value,
+    Value: Decimal(localStorage.getItem(name) ?? 0),
     Per: Decimal(0),
     Base: Decimal(0),
     Multis: Decimal(1),
@@ -45,7 +47,7 @@ function createCurrency(category: string, icon: string, particleColor: string, c
     className: className,
     states: {},
   };
-};
+}
 
 // Functions
 
@@ -55,11 +57,12 @@ function setCurrency(name: CurrencyName, value: Decimal.Instance) {
   Object.values(currency.states).forEach(setState => {
     setState(formatCurrency(value))
   });
+  localStorage.setItem(name, value.toString())
 };
 
 function addCurrency(name: CurrencyName, amount?: Decimal.Instance) {
   const currency = Currencies[name];
-  amount = amount || currency.Per
+  amount = amount ?? currency.Per;
   const activeMultis = currency.ActiveMultis;
   for (const key in activeMultis) {
     amount = amount.times(activeMultis[key]);
