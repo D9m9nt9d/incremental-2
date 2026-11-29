@@ -1,6 +1,7 @@
 import Decimal from 'decimal.js';
 import moneyIcon from '/src/assets/images/money.svg'
 import crystalsIcon from '/src/assets/images/crystal.svg'
+import xpIcon from '/src/assets/images/xp.svg'
 
 // Types
 
@@ -31,6 +32,10 @@ const Currencies = {
   Crystals: createCurrency('Crystals',
     'Basic', crystalsIcon, "#9261ce",
     'text-purple-600 font-medium font-[Jost]'
+  ),
+  XP: createCurrency('XP',
+    'Basic', xpIcon, "#3584c5",
+    'text-sky-700 font-medium font-[Tektur]'
   ),
 } satisfies Record<string, CurrencyItem>;
 

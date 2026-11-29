@@ -310,7 +310,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Requirements: ['#14'], Unlocks: [],
   },
   '#16': {
-    Label: '',
+    Label: 'Double crystal',
     Levels: levels(4, {
       Description: (i) => <>Plus{cur('Crystals', String(i/10))} per crystal</>,
       Cost: (i) => {
@@ -321,6 +321,22 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       },
       OnBought: () => (_, i) => setGameState('PerCrystal', (prev: number) => prev + i/10)
     }),
+    LoadPriority: 1,
+    Requirements: ['#15'], Unlocks: [],
+  },
+  '#17': {
+    Label: 'XP gathering',
+    Levels: [level({
+      Description: <>Start generating{cur('XP', '0.00001')} per second. This will come in handy later.</>,
+      Cost: {
+          'Money': Math.round(10),
+          'Crystals': Math.round(10),
+      },
+      OnBought: () => {
+          addBase('XP', 0.00001)
+          setInterval(() => addCurrency('XP'), 1000);
+        },
+    })],
     LoadPriority: 1,
     Requirements: ['#15'], Unlocks: [],
   },

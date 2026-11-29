@@ -57,7 +57,7 @@ function CrystalMine() {
 
   return (
     <div id="CrystalMine" className="w-140 h-100 mt-20 mb-5 relative flex flex-wrap place-content-center">
-      <img src={crystalsCave} className="w-180 max-w-max h-140 mr-5 mt-2"/>
+      <img src={crystalsCave} className="w-180 max-w-max h-140 mr-5 mt-2" />
       {crystals.map((info, index) => {
         return (
           <img key={index} src={crystalsIcon} className="w-10 h-10 absolute p-1"
@@ -108,8 +108,11 @@ function Basic() {
         <Upgrade className="" id='#13' />
         <Upgrade className="mx-5" id='#14' />
       </Row>
-        <Upgrade className="mt-15 ml-20" id='#15' />
-        <Upgrade className="mt-15 mr-20" id='#16' />
+      <Upgrade className="mt-15 ml-20" id='#15' />
+      <Row className="mt-15">
+        <Upgrade className="mr-20" id='#17' />
+        <Upgrade className="mr-30" id='#16' />
+      </Row>
     </div>
   )
 }

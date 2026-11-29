@@ -5,13 +5,13 @@ function Currency({ id, text }:
 ) {
   const currency = Currencies[id]
 
-  const alt = text ? id + ':' : id
+  const alt = text ? id + ': ' : id
 
   return (
     <div className='flex flex-row items-center whitespace-pre-wrap w-fit h-fit'>
       {currency.Icon
-        ? <img className='h-[20px]' src={currency.Icon} alt={alt} />
-        : text ? alt + ' ' : alt}
+        ? <img draggable='false' className='h-[20px]' src={currency.Icon} alt={alt} />
+        : alt}
       {text && <span className={currency.className}>{text}</span>}
     </div>
   )
