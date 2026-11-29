@@ -75,7 +75,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: [
       level({
         Description: <>Start generating&#8201;<Currency id='Money' text="0.0001" /> per second</>,
-        CostLabel: 'Free!', Check: () => true,
+        CostLabel: 'Free!',
         OnBought: () => {
           addBase('Money', 0.0001)
           setInterval(() => addCurrency('Money'), 1000);
@@ -241,7 +241,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       Description: (i) => {
         const step = 0.25
         const next = 5 - (i * step)
-        return <>Crystal spawn speed<br />{next + step} -&gt; {next}</>
+        return <>Crystal spawn speed<br />{fromTo(next + step, next)}</>
       },
       Cost: (i) => { return { 'Crystals': Math.round(i ** 1.6) } },
       OnBought: () => () => {
@@ -257,7 +257,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       Description: (i) => {
         const step = 1
         const next = 5 + (i * step)
-        return <>Crystals limit<br />{next - step} -&gt; {next}</>
+        return <>Crystals limit<br />{fromTo(next - step, next)}</>
       },
       Cost: (i) => { return { 'Crystals': Math.round(i ** 1.3) } },
       OnBought: () => () => setGameState('CSMax', (prev: number) => prev + 1)
@@ -267,14 +267,20 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   },
   '#14': {
     Label: 'More crystals!',
-    Levels: [level({
-      Description: <>Crystals per spawn<br />1 -&gt; 2</>,
-      Cost: { 'Crystals': 10 },
-      OnBought: () => setGameState('CSAmount', (prev: number) => prev + 1)
-    })],
+    Levels: levels(2, {
+      Description: (i) => {
+        return <>Crystals per spawn<br />{fromTo(i, i + 1)}</>
+      },
+      Cost: (i) => { return { 'Crystals': 10 ** i } },
+      OnBought: () => () => setGameState('CSAmount', (prev: number) => prev + 1)
+    }),
     LoadPriority: 1,
     Requirements: ['#12'], Unlocks: [],
   },
+}
+
+function fromTo(from: any, to: any) {
+  return (<>{from} -&gt; {to}</>)
 }
 
 // Fill unlocks
@@ -311,6 +317,12 @@ function buyUpgrade(id: string) {
 
   const Maxed = !lvlInfo
   if (Maxed) return [false, 'Upgrade is at max level']
+
+  let missingId: string | false = false
+  upgInfo.Requirements.forEach(otherId => {
+    if (!missingId && getLevel(otherId) === 0) missingId = otherId
+  })
+  if (missingId) return [false, `Missing upgrade ${missingId}`]
 
   if (lvlInfo.Check) {
     const reason = lvlInfo.Check()
