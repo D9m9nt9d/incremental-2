@@ -44,23 +44,39 @@ function level({ Description, Cost, Check, CostLabel, OnBought }: {
   } as UpgradeLevel
 }
 
+type PerLevel<T> = ((level: number) => T) | T[]
+
+function atLevel<T>(source: PerLevel<T>, level: number): T {
+  return typeof source === "function"
+    ? source(level)
+    : source[level - 1]
+}
+
 function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought }: {
-  Description?: (level: number) => ReactNode
-  Cost?: (level: number) => Cost
-  Check?: (level: number) => Check,
-  CostLabel?: (level: number) => ReactNode
-  OnBought: (level: number) => OnBought
-}) {
+  Description?: PerLevel<ReactNode>
+  Cost?: PerLevel<Cost>
+  Check?: PerLevel<Check>
+  CostLabel?: PerLevel<ReactNode>
+  OnBought: PerLevel<OnBought>
+}): UpgradeLevel[] {
+  const sources = { Description, Cost, Check, CostLabel, OnBought }
+
+  for (const [name, source] of Object.entries(sources)) {
+    if (Array.isArray(source) && source.length !== amount) {
+      throw new Error(`"${name}" has ${source.length} items, expected ${amount}`)
+    }
+  }
+
   const lvls = []
 
   for (let i = 1; i <= amount; i++) {
     lvls.push({
-      Description: Description?.(i),
-      OnBought: OnBought(i),
-      Cost: Cost?.(i),
-      Check: Check?.(i),
-      CostLabel: CostLabel?.(i)
-    } as UpgradeLevel)
+      OnBought: atLevel(OnBought, i),
+      Cost: Cost && atLevel(Cost, i),
+      Check: Check && atLevel(Check, i),
+      CostLabel: CostLabel && atLevel(CostLabel, i),
+      Description: Description && atLevel(Description, i)
+    })
   }
 
   return lvls
@@ -271,7 +287,10 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       Description: (i) => {
         return <>Crystals per spawn<br />{fromTo(i, i + 1)}</>
       },
-      Cost: (i) => { return { 'Crystals': 10 ** i } },
+      Cost: [
+        { 'Crystals': 10 },
+        { 'Crystals': 1000 },
+      ],
       OnBought: () => () => setGameState('CSAmount', (prev: number) => prev + 1)
     }),
     LoadPriority: 1,
