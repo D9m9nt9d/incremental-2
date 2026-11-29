@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useGameState } from "../scripts/gameStates";
-import { scrollables, setPin, type Pinned, type ScrollableItem, type ScrollableName } from "../scripts/scrollables";
+import { scrollables, setPin, type Pinned, type ScrollableName } from "../scripts/scrollables";
 
 import pinIcon from '/src/assets/images/pin.svg'
 

@@ -1,5 +1,5 @@
 import { Decimal as D } from "decimal.js"
-import { addBase, addCurrency, addMulti, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
+import { addBase, addCurrency, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
 import type { ReactNode } from "react"
 import Currency from "../components/Currency.tsx"
 import { pinIfNotPinned } from "./scrollables.ts"
