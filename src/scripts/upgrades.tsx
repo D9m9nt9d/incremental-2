@@ -90,7 +90,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'The grand start',
     Levels: [
       level({
-        Description: <>Start generating&#8201;<Currency id='Money' text="0.0001" /> per second</>,
+        Description: <>Start generating{cur('Money', '0.0001')} per second</>,
         CostLabel: 'Free!',
         OnBought: () => {
           addBase('Money', 0.0001)
@@ -104,7 +104,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#2': {
     Label: 'The repetition',
     Levels: levels(5, {
-      Description: (i) => <>Plus&#8201;<Currency id="Money" text={String(i / 10000)} /> base.</>,
+      Description: (i) => <>Plus{cur('Money', String(i / 10000))} base.</>,
       Cost: (i) => { return { 'Money': (i * i * 1.5 / 10000) } },
       OnBought: (_) => (_, level) => addBase('Money', level / 10000)
     }),
@@ -124,7 +124,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
             ...levels(5, {
               Description: (i) => {
                 i += length;
-                return <>Plus&#8201;<Currency id="Money" text={String(i / 10000)} /> base.</>
+                return <>Plus{cur('Money', String(i / 10000))} base.</>
               },
               Cost: (i) => {
                 i += length;
@@ -144,7 +144,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'More money',
     Levels: [
       level({
-        Description: <>Plus&#8201;<Currency id="Money" text="0.0089" /> base</>,
+        Description: <>Plus{cur('Money', '0.0089')} base</>,
         Cost: { 'Money': 0.05 },
         OnBought: () => addBase('Money', 0.0089)
       })
@@ -203,7 +203,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Filler upgrade',
     Levels: [
       level({
-        Description: <>Plus&#8201;<Currency id="Money" text="0.02" /> base</>,
+        Description: <>Plus{cur('Money', '0.02')} base</>,
         Cost: { 'Money': 2.5 },
         OnBought: () => addBase('Money', 0.02)
       })
@@ -215,7 +215,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Another one',
     Levels: [
       level({
-        Description: <>Plus&#8201;<Currency id="Money" text="0.02" /> base</>,
+        Description: <>Plus{cur('Money', '0.02')} base</>,
         Cost: { 'Money': 3 },
         OnBought: () => addBase('Money', 0.02)
       })
@@ -227,7 +227,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'One more filler upgrade',
     Levels: [
       level({
-        Description: <>Plus&#8201;<Currency id="Money" text="0.03" /> base</>,
+        Description: <>Plus{cur('Money', '0.03')} base</>,
         Cost: { 'Money': 4 },
         OnBought: () => addBase('Money', 0.03)
       })
@@ -296,10 +296,42 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     LoadPriority: 1,
     Requirements: ['#12'], Unlocks: [],
   },
+  '#15': {
+    Label: 'More money',
+    FallbackDescription: <>Plus{cur('Money', '0.05')} base</>,
+    Levels: levels(2, {
+      Cost: [
+        { 'Money': 20, 'Crystals': 10 },
+        { 'Money': 30, 'Crystals': 16 }
+      ],
+      OnBought: () => () => addBase('Money', 0.05)
+    }),
+    LoadPriority: 1,
+    Requirements: ['#14'], Unlocks: [],
+  },
+  '#16': {
+    Label: '',
+    Levels: levels(4, {
+      Description: (i) => <>Plus{cur('Crystals', String(i/10))} per crystal</>,
+      Cost: (i) => {
+        return {
+          'Money': Math.round(10 * i ** 1.7),
+          'Crystals': Math.round(10 * i ** 1.4),
+        }
+      },
+      OnBought: () => (_, i) => setGameState('PerCrystal', (prev: number) => prev + i/10)
+    }),
+    LoadPriority: 1,
+    Requirements: ['#15'], Unlocks: [],
+  },
 }
 
 function fromTo(from: any, to: any) {
   return (<>{from} -&gt; {to}</>)
+}
+
+function cur(currency: CurrencyName, text?: string) {
+  return (<>&#8201;<Currency id={currency} text={text} /></>)
 }
 
 // Fill unlocks

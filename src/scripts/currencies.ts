@@ -24,11 +24,11 @@ interface CurrencyItem {
 type CurrencyName = keyof typeof Currencies;
 
 const Currencies = {
-  Money: createCurrency('Money', 
+  Money: createCurrency('Money',
     'Basic', moneyIcon, "#529b5d",
     'text-green-600 font-medium font-[Comic+Neue]'
   ),
-  Crystals: createCurrency('Crystals', 
+  Crystals: createCurrency('Crystals',
     'Basic', crystalsIcon, "#9261ce",
     'text-purple-600 font-medium font-[Jost]'
   ),
@@ -98,7 +98,13 @@ function formatCurrency(value: Decimal.Value, places = 2): string {
     tier++;
   }
 
-  if (tier == 0) return n.toDecimalPlaces(5).toString()
+  if (tier == 0) {
+    let decimalPlaces = 5;
+    if (abs.gte(1)) decimalPlaces--
+    if (abs.gte(10)) decimalPlaces--
+    if (abs.gte(100)) decimalPlaces--
+    return n.toDecimalPlaces(decimalPlaces).toString();
+  }
 
   let rounded = abs.toDecimalPlaces(places, Decimal.ROUND_HALF_UP);
 

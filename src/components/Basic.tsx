@@ -1,4 +1,4 @@
-import { setGameState, useGameState } from "../scripts/gameStates.ts"
+import { getGameState, setGameState, useGameState } from "../scripts/gameStates.ts"
 import Upgrade from "./Upgrade.tsx"
 import Row from "./Row.tsx"
 import Bar from "./Bar.tsx"
@@ -7,7 +7,6 @@ import crystalsIcon from '/src/assets/images/crystal.svg'
 import crystalsCave from '/src/assets/images/crystalcave.webp'
 import { removeFromArray } from "../scripts/utils.ts"
 import { addCurrency } from "../scripts/currencies.ts"
-import Decimal from "decimal.js"
 
 function MoneyBoostingMachine() {
   const percentage = useGameState('BMBpercents')
@@ -52,7 +51,7 @@ function CrystalMine() {
   }
 
   function onHover(index: number) {
-    addCurrency('Crystals', Decimal(1))
+    addCurrency('Crystals', getGameState('PerCrystal'))
     setGameState('Crystals', (prev: any) => removeFromArray(prev, index))
   }
 
@@ -109,6 +108,8 @@ function Basic() {
         <Upgrade className="" id='#13' />
         <Upgrade className="mx-5" id='#14' />
       </Row>
+        <Upgrade className="mt-15 ml-20" id='#15' />
+        <Upgrade className="mt-15 mr-20" id='#16' />
     </div>
   )
 }

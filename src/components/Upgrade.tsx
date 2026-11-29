@@ -3,28 +3,7 @@ import { confetti } from "@tsparticles/confetti";
 import { type UpgradeState, buyUpgrade, getLevel, Upgrades } from '../scripts/upgrades.tsx'
 import { Currencies, formatCurrency, type CurrencyName } from '../scripts/currencies'
 import Currency from './Currency.tsx'
-import { random } from '../scripts/utils.ts';
-
-let confettiContainer: Awaited<ReturnType<typeof confetti>>
-let lastScrollX = window.scrollX
-let lastScrollY = window.scrollY
-
-window.addEventListener('scroll', () => {
-  const dx = window.scrollX - lastScrollX
-  const dy = window.scrollY - lastScrollY
-  lastScrollX = window.scrollX
-  lastScrollY = window.scrollY
-
-  const container = confettiContainer
-  if (!container || container.destroyed) return
-
-  // particle positions use canvas pixels, so scale by the pixel ratio
-  const ratio = container.retina.pixelRatio
-  for (const p of container.particles.filter(() => true)) {
-    p.position.x -= dx * ratio
-    p.position.y -= dy * ratio
-  }
-}, { passive: true })
+import { random, setConfettiContainer } from '../scripts/utils.ts';
 
 function Upgrade({ id, className, style }: {
   id: string, className?: string, style?: ''
@@ -101,7 +80,7 @@ function Upgrade({ id, className, style }: {
       colors: particleColors,
       flat: true,
       disableForReducedMotion: false,
-    }).then(container => { confettiContainer = container });
+    }).then(container => setConfettiContainer(container));
   }
 
   function onClick(e: React.MouseEvent<HTMLDivElement>) {

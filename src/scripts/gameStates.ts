@@ -37,6 +37,7 @@ const gameStates = defineGameStates({
 
   HasCM: { value: false },
   Crystals: { value: [] },
+  PerCrystal: { value: 1 },
   CSMax: { value: 5 },
   CSAmount: { value: 1 },
   CSTiming: { value: 5000,
