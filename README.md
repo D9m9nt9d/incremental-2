@@ -3,7 +3,7 @@ is a project i made using Vite, React, TypeScript, TailWind. Published it with g
 
 ### How to play:
 Open the game [website](https://d9m9nt9d.github.io/incremental-2/).<br/>
-On the left side you should see your currencies, like <img height="20px" src="src/assets/money.svg" alt="Money icon" align="absmiddle"/>money, gems, and testing menu that i forgot to remove.<br/><br/>
+On the left side you should see your currencies, like <img height="20px" src="src/assets/images/money.svg" alt="Money icon" align="absmiddle"/>money, gems, and testing menu that i forgot to remove.<br/><br/>
 <img height="240px" src="src/assets/showcase/gs-leftside.png" alt="Image of the left side of the website"/><br/><br/>
 In the middle you should see upgrades, the main part of the game<br/><br/>
 <img height="240px" src="src/assets/showcase/gs-middle.png" alt="Image of the middle of the website"/><br/><br/>
