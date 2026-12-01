@@ -1,7 +1,8 @@
 import { Decimal as D } from "decimal.js"
-import { addBase, addCurrency, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
+import { addBase, addCurrency, changeMulti, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
 import type { ReactNode } from "react"
 import Currency from "../components/Currency.tsx"
+import Id from "../components/Id.tsx"
 import { pinIfNotPinned } from "./scrollables.ts"
 import { getGameState, setGameState } from "./gameStates.ts"
 
@@ -115,7 +116,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Repetition of repetition',
     Levels: [
       ...levels(3, {
-        Description: (_) => `Plus 5 levels to #2.`,
+        Description: (_) => <>Plus 5 levels to {id('#2')}.</>,
         Cost: (i) => { return { 'Money': (i * i * i * i * i / 1000) } },
         OnBought: (_) => (_) => {
           const length = Upgrades['#2'].Levels.length
@@ -312,33 +313,127 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#16': {
     Label: 'Double crystal',
     Levels: levels(4, {
-      Description: (i) => <>Plus{cur('Crystals', String(i/10))} per crystal</>,
+      Description: (i) => <>Plus{cur('Crystals', String(i / 10))} per crystal</>,
       Cost: (i) => {
         return {
           'Money': Math.round(10 * i ** 1.7),
           'Crystals': Math.round(10 * i ** 1.4),
         }
       },
-      OnBought: () => (_, i) => setGameState('PerCrystal', (prev: number) => prev + i/10)
+      OnBought: () => (_, i) => setGameState('PerCrystal', (prev: number) => prev + i / 10)
     }),
     LoadPriority: 1,
     Requirements: ['#15'], Unlocks: [],
   },
-  '#17': {
+  '#1-XP': {
     Label: 'XP gathering',
     Levels: [level({
       Description: <>Start generating{cur('XP', '0.00001')} per second. This will come in handy later.</>,
       Cost: {
-          'Money': Math.round(10),
-          'Crystals': Math.round(10),
+        'Money': Math.round(10),
+        'Crystals': Math.round(10),
       },
       OnBought: () => {
-          addBase('XP', 0.00001)
-          setInterval(() => addCurrency('XP'), 1000);
-        },
+        addBase('XP', 0.00001)
+        setInterval(() => addCurrency('XP'), 1000);
+      },
     })],
     LoadPriority: 1,
     Requirements: ['#15'], Unlocks: [],
+  },
+  '#17': {
+    Label: 'Green green',
+    Levels: levels(5, {
+      Description: (i) => {
+        if (i < 3) return <>Plus{cur('Money', '0.1')} base</>
+        else if (i < 5) return <>Plus{cur('Money', '0.15')} base</>
+        else return <>Plus{cur('Money', '0.3')} base</>
+      },
+      Cost: [
+        { 'Money': 30, },
+        { 'Money': 40, },
+        { 'Money': 70, },
+        { 'Money': 100, },
+        { 'Money': 110, },
+      ],
+      OnBought: () => (_, i) => {
+        if (i < 3) addBase('Money', 0.1)
+        else if (i < 5) addBase('Money', 0.15)
+        else addBase('Money', 0.3)
+      }
+    }),
+    LoadPriority: 1,
+    Requirements: ['#16'], Unlocks: [],
+  }, // 0.2 => 1
+  '#18': {
+    Label: 'Triple crystal',
+    FallbackDescription: <>Plus{cur('Crystals', '0.25')} per crystal</>,
+    Levels: levels(4, {
+      Cost: (i) => {
+        return {
+          'Money': Math.round(20 * i ** 1.3),
+        }
+      },
+      OnBought: () => () => setGameState('PerCrystal', (prev: number) => prev + 0.25)
+    }),
+    LoadPriority: 1,
+    Requirements: ['#16'], Unlocks: [],
+  },
+  '#19': {
+    Label: 'Quadruple crystal',
+    Levels: levels(2, {
+      Description: [
+        <>Plus{cur('Crystals', '0.4')} per crystal</>,
+        <>Plus{cur('Crystals', '0.6')} per crystal</>
+      ],
+      Cost: [
+        { 'Money': 100, },
+        { 'Money': 160, },
+      ],
+      OnBought: [
+        () => setGameState('PerCrystal', (prev: number) => prev + 0.4),
+        () => setGameState('PerCrystal', (prev: number) => prev + 0.6),
+      ]
+    }),
+    LoadPriority: 1,
+    Requirements: ['#18'], Unlocks: [],
+  },
+
+
+  '#20A': {
+    Label: 'Active',
+    Levels: [level({
+      Description: <>{cur('Crystals', '2x')} gain, 100x {id('#20B', "#20B's")} price</>,
+      Cost: {
+        'Money': 100,
+        'Crystals': 100,
+      },
+      OnBought: () => {
+        multUpgLvl('#20B', 100, 1)
+
+        changeMulti('Crystals', 'active', 2)
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ['#19'], Unlocks: [],
+  },
+  '#20B': {
+    Label: 'Passive',
+    Levels: [level({
+      Description: <>Start generating{cur('Crystals', '0.1')} per second, but 100x {id('#20A', "#20A's")} price</>,
+      Cost: {
+        'Money': 100,
+        'Crystals': 100,
+      },
+      OnBought: () => {
+        multUpgLvl('#20A', 100, 1)
+
+        addBase('Crystals', 0.1)
+        setInterval(() => addCurrency('Crystals'), 1000);
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ['#19'], Unlocks: [],
   },
 }
 
@@ -348,6 +443,26 @@ function fromTo(from: any, to: any) {
 
 function cur(currency: CurrencyName, text?: string) {
   return (<>&#8201;<Currency id={currency} text={text} /></>)
+}
+
+function id(id: string, text?: string) {
+  return (<Id id={id} text={text} />)
+}
+
+function mulCost(cost: Cost | undefined, amount: number) {
+  if (cost) {
+    for (const cur in cost) {
+      const key = cur as CurrencyName
+      cost[key] = D(amount).times(cost[key] ?? 100)
+    }
+  }
+}
+
+function multUpgLvl(upgId: string, amount: number, level?: number) {
+  const upg = Upgrades[upgId]
+  if (level) mulCost(upg.Levels[level - 1].Cost, amount)
+  else for (const lvl of upg.Levels) mulCost(lvl.Cost, amount)
+  upg.setState?.('refresh')
 }
 
 // Fill unlocks
@@ -438,12 +553,9 @@ function loadUpgrade(id: string, level: number) {
       console.warn(`loadUpgrade - id: ${id}, lvl: ${level}, error: See below`)
       console.error(e)
 
-      if (!upgInfo || !lvls[i]) {
+      if (!lvls[i]) {
         console.warn('Clearing local storage because:')
-        console.warn(upgInfo
-          ? `Non existent level: ${i} in upgrade: ${id}`
-          : `Non existent upgrade: ${id}`
-        )
+        console.warn(`Non existent level: ${i} in upgrade: ${id}`)
         localStorage.clear()
       }
     }
@@ -457,6 +569,12 @@ function loadSavedUpgrades() {
   if (savedUnparsed) {
     const saved = JSON.parse(savedUnparsed)
     for (const id in saved) {
+      if (!Upgrades[id]) {
+        console.warn('Clearing local storage because:')
+        console.warn(`Non existent upgrade: ${id}`)
+        localStorage.clear()
+        continue
+      }
       BoughtUpgrades[id] = saved[id]
     }
   }
