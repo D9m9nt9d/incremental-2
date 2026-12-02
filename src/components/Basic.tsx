@@ -117,11 +117,12 @@ function Basic() {
         <Upgrade className="ml-20" id='#17' />
         <Upgrade className="mt-1 ml-20" id='#18' />
       </Row>
-        <Upgrade className="mt-15" id='#19' />
+      <Upgrade className="mt-15" id='#19' />
       <Row className="mt-15">
         <Upgrade className="mr-5" id='#20A' />
         <Upgrade className="ml-5" id='#20B' />
       </Row>
+      <Upgrade className="mt-15" id='#21' />
     </div>
   )
 }

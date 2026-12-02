@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Currencies, formatCurrency, setCurrency, type CurrencyName } from '../scripts/currencies.ts';
 import Currency from './Currency.tsx';
 import Decimal from 'decimal.js';
-
+import arrowUp from '/src/assets/images/arrow-up.svg'
 
 function CurrencyRow(
   { name, stateName }: { name: CurrencyName, stateName: string },
@@ -15,7 +15,9 @@ function CurrencyRow(
   return (
     <Currency
       id={name}
-      text={state} />
+      text={state}
+      size={5.5}
+    />
   );
 }
 
@@ -23,40 +25,64 @@ function CurrencyList(
   { name, currencies }: { name: string, currencies: CurrencyName[] }
 ) {
   const [hideRows, setHideRows] = useState(false)
-  const rows: [any?] = [];
+  const [mounted, setMounted] = useState(true)
 
-  if (!hideRows) {
-    currencies.forEach(currencyName => {
-      // const currency = Currencies[currencyName]
-      // if (currency.Value.equals(0)) return;
+  function toggle() {
+    if (hideRows) {
+      setMounted(true)
+      setHideRows(false)
+    } else {
+      setHideRows(true)
+    }
+  }
 
-      rows.push(
-        <CurrencyRow
-          name={currencyName}
-          stateName={'left'}
-          key={currencyName}
-        />
-      );
-    });
-  };
-
-  function onClick() {
-    setHideRows(!hideRows)
-  };
+  function onTransitionEnd(e: React.TransitionEvent<HTMLDivElement>) {
+    if (
+      hideRows &&
+      e.target === e.currentTarget &&
+      e.propertyName === 'grid-template-rows'
+    ) {
+      setMounted(false)
+    }
+  }
 
   return (
     <div>
       <button
-        className="font-bold text-white bg-black px-2 py-1"
-        onClick={onClick}
-      >{name + (hideRows ? ' (Hidden)' : '')}
+        className="flex items-center gap-2 font-bold text-white bg-zinc-800 rounded-sm px-2 py-1"
+        onClick={toggle} aria-expanded={!hideRows}
+      >
+        {name}
+        <img
+          src={arrowUp} alt=""
+          className={`w-3 h-3 transition-transform duration-300
+            ${hideRows ? 'rotate-180 translate-y-[2px]' : 'translate-y-px'}`}
+        />
       </button>
-      {rows}
+
+      <div
+        inert={hideRows} // no interaction
+        onTransitionEnd={onTransitionEnd}
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out 
+          ${hideRows ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}
+      >
+        <div className="overflow-hidden">
+          {mounted && currencies.map(currencyName => (
+            <CurrencyRow
+              name={currencyName}
+              stateName={'left'}
+              key={currencyName}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   )
 }
 
 function Leftside() {
+  const [testingMode, setTestingMode] = useState(false)
+
   const Dropdowns: any = {}
 
   for (const currency in Currencies) {
@@ -79,9 +105,14 @@ function Leftside() {
   }
 
   return (
-    <div className="w-50 fixed left-0 top-0 z-5">
+    <div className="w-50 fixed left-1 top-1 z-5 rounded-md bg-zinc-100 p-1"
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setTestingMode(t => !t);
+      }}
+    >
       {lists}
-      <TestingMode />
+      {testingMode && <TestingMode />}
     </div>
   )
 }

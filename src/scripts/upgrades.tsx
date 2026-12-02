@@ -403,7 +403,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#20A': {
     Label: 'Active',
     Levels: [level({
-      Description: <>{cur('Crystals', '2x')} gain, 100x {id('#20B', "#20B's")} price</>,
+      Description: <>{cur('Crystals', '2x')} gain, 100x {id('#20B', "#20B's")}, {id('#20B', "#22B's")} price</>,
       Cost: {
         'Money': 100,
         'Crystals': 100,
@@ -421,6 +421,60 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Passive',
     Levels: [level({
       Description: <>Start generating{cur('Crystals', '0.1')} per second, but 100x {id('#20A', "#20A's")} price</>,
+      Cost: {
+        'Money': 100,
+        'Crystals': 100,
+      },
+      OnBought: () => {
+        multUpgLvl('#20A', 100, 1)
+
+        addBase('Crystals', 0.1)
+        setInterval(() => addCurrency('Crystals'), 1000);
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ['#19'], Unlocks: [],
+  },
+  '#21': {
+    Label: 'Snake',
+    Levels: [level({
+      Description: <>Unlock the snake minigame that lets you earn apples that boost your crystals</>,
+      Cost: {
+        'Money': 100,
+        'Crystals': 100,
+      },
+      OnBought: () => {
+        multUpgLvl('#20A', 100, 1)
+
+        addBase('Crystals', 0.1)
+        setInterval(() => addCurrency('Crystals'), 1000);
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ['#19'], Unlocks: [],
+  },
+  '#22A': {
+    Label: 'Snake',
+    Levels: [level({
+      Description: <>Apples boost crystals earned</>,
+      Cost: {
+        'Money': 100,
+        'Crystals': 100,
+      },
+      OnBought: () => {
+        multUpgLvl('#20A', 100, 1)
+
+        addBase('Crystals', 0.1)
+        setInterval(() => addCurrency('Crystals'), 1000);
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ['#19'], Unlocks: [],
+  },
+  '#22B': {
+    Label: 'Snake',
+    Levels: [level({
+      Description: <>Apples boost passive crystal generation</>,
       Cost: {
         'Money': 100,
         'Crystals': 100,
