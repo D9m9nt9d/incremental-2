@@ -90,6 +90,9 @@ function addMulti(name: CurrencyName, amount: Decimal.Value) {
 function changeMulti(name: CurrencyName, key: string, amount: Decimal.Value) {
   Currencies[name].ActiveMultis[key] = amount
 }
+function deleteMulti(name: CurrencyName, key: string) {
+  delete Currencies[name].ActiveMultis[key]
+}
 
 const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Vg'];
 
@@ -135,7 +138,7 @@ function formatCurrency(value: Decimal.Value, places = 2): string {
 
 export {
   Currencies, setCurrency, addCurrency,
-  addBase, addMulti, changeMulti,
+  addBase, addMulti, changeMulti, deleteMulti,
   formatCurrency,
   type CurrencyName
 }

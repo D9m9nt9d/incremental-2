@@ -67,7 +67,7 @@ function loadSavedPins() {
 
 export {
   scrollables,
-  pinIfNotPinned, setPin,
+  pinIfNotPinned, setPin, deletePin,
   loadSavedPins,
   type Pinned, 
   type ScrollableName,

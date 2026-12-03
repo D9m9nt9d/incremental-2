@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { changeMulti } from "./currencies"
 import { random, randomFloat } from "./utils"
+import { Decimal as D } from "decimal.js"
 
 // Game states
 // Why not default useStates: i don't like how you have to use them inside elements, this will be easier to use
@@ -35,9 +36,14 @@ const gameStates = defineGameStates({
   },
   BMBminus: { value: 1 },
 
-  HasCM: { value: false },
+  HasCM: { value: false,
+    onChanged(value) {
+      if (!value) clearInterval(gameStates.CSTiming.other)
+      else gameStates.CSTiming.onChanged?.(gameStates.CSTiming.value)
+    }
+  },
   Crystals: { value: [] },
-  PerCrystal: { value: 1 },
+  PerCrystal: { value: D(1) },
   CSMax: { value: 5 },
   CSAmount: { value: 1 },
   CSTiming: { value: 5000,

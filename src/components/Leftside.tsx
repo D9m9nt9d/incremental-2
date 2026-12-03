@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Currencies, formatCurrency, setCurrency, type CurrencyName } from '../scripts/currencies.ts';
 import Currency from './Currency.tsx';
 import Decimal from 'decimal.js';
 import arrowUp from '/src/assets/images/arrow-up.svg'
+import { setLevel } from '../scripts/upgrades.tsx';
 
 function CurrencyRow(
   { name, stateName }: { name: CurrencyName, stateName: string },
@@ -55,8 +56,8 @@ function CurrencyList(
         {name}
         <img
           src={arrowUp} alt=""
-          className={`w-3 h-3 transition-transform duration-300
-            ${hideRows ? 'rotate-180 translate-y-[2px]' : 'translate-y-px'}`}
+          className={`w-3 h-3 transition-transform duration-300 translate-y-px 
+            ${hideRows ? 'rotate-180' : ''}`}
         />
       </button>
 
@@ -124,9 +125,33 @@ export default Leftside
 function TestingMode() {
   const [currencyName, setCurrencyName] = useState<CurrencyName>('Money')
   const [amount, setAmount] = useState<number | string>(0.6)
+  const [picking, setPicking] = useState(false);
+
+  useEffect(() => {
+    if (!picking) return;
+
+    const handleClick = (e: MouseEvent) => {
+      const upgrade = (e.target as Element).closest('[id^="#"]');
+      if (!upgrade) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const id = upgrade.id;
+      setLevel(id, Math.round(amount as number));
+    };
+
+    document.addEventListener("click", handleClick, true);
+    return () => document.removeEventListener("click", handleClick, true);
+  }, [picking, amount]);
 
   return (
-    <div className="ml-1 mt-4 flex flex-col gap-2">
+    <div className="ml-1 mt-4 flex flex-col gap-2"
+      onContextMenu={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+      }}
+    >
       <p className='text-center font-medium leading-2'>Testing menu</p>
       <select
         className="border-2 border-gray-400 bg-gray-200 px-2 py-1"
@@ -146,6 +171,11 @@ function TestingMode() {
       />
       <button
         className="cursor-pointer bg-gray-300 px-2 py-1"
+        onClick={() => {for (const name in Currencies) setCurrency(name as CurrencyName, Decimal(amount))}}
+      >Set all
+      </button>
+      <button
+        className="cursor-pointer bg-gray-300 px-2 py-1"
         onClick={() => setCurrency(currencyName, Decimal(amount))}>
         Set
       </button>
@@ -153,23 +183,23 @@ function TestingMode() {
         className="cursor-pointer bg-gray-300 px-2 py-1"
         onClick={() =>
           setCurrency(currencyName, Currencies[currencyName].Value.plus(Decimal(amount)))}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          setCurrency(currencyName, Currencies[currencyName].Value.plus(Decimal(amount).times(10)));
-        }}>
-        Add
+        onContextMenu={() =>
+          setCurrency(currencyName, Currencies[currencyName].Value.plus(Decimal(amount).times(10)))}
+      >Add
       </button>
       <button
         className="cursor-pointer bg-gray-300 px-2 py-1"
         onClick={() =>
           setCurrency(currencyName, Currencies[currencyName].Value.minus(Decimal(amount)))}
-        onContextMenu={(e) => {
-          e.preventDefault();
-          setCurrency(currencyName, Currencies[currencyName].Value.minus(Decimal(amount).times(10)));
-        }}>
-        Remove
+        onContextMenu={() =>
+          setCurrency(currencyName, Currencies[currencyName].Value.minus(Decimal(amount).times(10)))}
+      >Remove
       </button>
-
+      <button
+        className={`cursor-pointer px-2 py-1 ${picking ? "bg-gray-500" : "bg-gray-300"}`}
+        onClick={() => setPicking((p) => !p)}>
+        {picking ? "Stop setting lvl" : "Set upgrade lvl"}
+      </button>
       <button
         className="cursor-pointer bg-gray-300 px-2 py-1"
         onClick={() => {

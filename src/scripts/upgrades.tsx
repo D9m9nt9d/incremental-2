@@ -1,22 +1,25 @@
 import { Decimal as D } from "decimal.js"
-import { addBase, addCurrency, changeMulti, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
+import { addBase, addCurrency, changeMulti, Currencies, deleteMulti, setCurrency, type CurrencyName } from "./currencies.ts"
 import type { ReactNode } from "react"
 import Currency from "../components/Currency.tsx"
 import Id from "../components/Id.tsx"
-import { pinIfNotPinned } from "./scrollables.ts"
+import { deletePin, pinIfNotPinned } from "./scrollables.ts"
 import { getGameState, setGameState } from "./gameStates.ts"
 
 type Cost = Partial<Record<CurrencyName, D.Value>>
 type Check = () => true | string
-type OnBought = (loaded: boolean, level: number) => void
+type OnBought = (level: number, loaded: boolean) => void
+type OnRemoved = (level: number) => void
 type UpgradeState = number | 'refresh'
 
 interface UpgradeLevel {
   Description?: ReactNode
   OnBought: OnBought
+  OnRemoved: OnRemoved
   Cost?: Cost
   Check?: Check
   CostLabel?: ReactNode
+  other?: any
 }
 
 type UpgradeItem = {
@@ -29,19 +32,22 @@ type UpgradeItem = {
   FallbackDescription?: ReactNode
 }
 
-function level({ Description, Cost, Check, CostLabel, OnBought }: {
+function level({ Description, Cost, Check, CostLabel, OnBought, OnRemoved }: {
   Description?: ReactNode
   Cost?: Cost
   Check?: Check
   CostLabel?: ReactNode
   OnBought: OnBought
+  OnRemoved: OnRemoved
+  other?: any
 }) {
   return {
     Description: Description,
     OnBought: OnBought,
+    OnRemoved: OnRemoved,
     Cost: Cost,
     Check: Check,
-    CostLabel: CostLabel
+    CostLabel: CostLabel,
   } as UpgradeLevel
 }
 
@@ -53,14 +59,15 @@ function atLevel<T>(source: PerLevel<T>, level: number): T {
     : source[level - 1]
 }
 
-function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought }: {
+function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought, OnRemoved }: {
   Description?: PerLevel<ReactNode>
   Cost?: PerLevel<Cost>
   Check?: PerLevel<Check>
   CostLabel?: PerLevel<ReactNode>
   OnBought: PerLevel<OnBought>
+  OnRemoved: PerLevel<OnRemoved>
 }): UpgradeLevel[] {
-  const sources = { Description, Cost, Check, CostLabel, OnBought }
+  const sources = { Description, Cost, Check, CostLabel, OnBought, OnRemoved }
 
   for (const [name, source] of Object.entries(sources)) {
     if (Array.isArray(source) && source.length !== amount) {
@@ -73,6 +80,7 @@ function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought 
   for (let i = 1; i <= amount; i++) {
     lvls.push({
       OnBought: atLevel(OnBought, i),
+      OnRemoved: atLevel(OnRemoved, i),
       Cost: Cost && atLevel(Cost, i),
       Check: Check && atLevel(Check, i),
       CostLabel: CostLabel && atLevel(CostLabel, i),
@@ -93,10 +101,14 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Start generating{cur('Money', '0.0001')} per second</>,
         CostLabel: 'Free!',
-        OnBought: () => {
+        OnBought() {
           addBase('Money', 0.0001)
-          setInterval(() => addCurrency('Money'), 1000);
+          this.other = setInterval(() => addCurrency('Money'), 1000);
         },
+        OnRemoved() {
+          addBase('Money', -0.0001)
+          clearInterval(this.other)
+        }
       }),
     ],
     LoadPriority: 1,
@@ -107,7 +119,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: levels(5, {
       Description: (i) => <>Plus{cur('Money', String(i / 10000))} base.</>,
       Cost: (i) => { return { 'Money': (i * i * 1.5 / 10000) } },
-      OnBought: (_) => (_, level) => addBase('Money', level / 10000)
+      OnBought: () => (level) => addBase('Money', level / 10000),
+      OnRemoved: () => (level) => addBase('Money', -level / 10000)
     }),
     LoadPriority: 1,
     Requirements: ['#1'], Unlocks: [],
@@ -116,9 +129,9 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Repetition of repetition',
     Levels: [
       ...levels(3, {
-        Description: (_) => <>Plus 5 levels to {id('#2')}.</>,
+        Description: () => <>Plus 5 levels to {id('#2')}.</>,
         Cost: (i) => { return { 'Money': (i * i * i * i * i / 1000) } },
-        OnBought: (_) => (_) => {
+        OnBought: () => () => {
           const length = Upgrades['#2'].Levels.length
           Upgrades['#2'].Levels = [
             ...Upgrades['#2'].Levels,
@@ -131,9 +144,17 @@ const Upgrades: { [key: string]: UpgradeItem } = {
                 i += length;
                 return { 'Money': D(i * i * 2 / 10000) }
               },
-              OnBought: (_) => (_, level) => addBase('Money', level / 10000)
+              OnBought: () => (level) => addBase('Money', level / 10000),
+              OnRemoved: () => (level) => addBase('Money', -level / 10000)
             })
           ]
+          Upgrades['#2'].setState?.('refresh')
+        },
+        OnRemoved: () => () => {
+          const lm5 = Upgrades['#2'].Levels.length - 5
+          const newLevel = getLevel('#2') >= lm5 ? lm5 : getLevel('#2')
+          setLevel('#2', newLevel)
+          Upgrades['#2'].Levels = Upgrades['#2'].Levels.slice(0, lm5)
           Upgrades['#2'].setState?.('refresh')
         }
       })
@@ -147,7 +168,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Plus{cur('Money', '0.0089')} base</>,
         Cost: { 'Money': 0.05 },
-        OnBought: () => addBase('Money', 0.0089)
+        OnBought: () => addBase('Money', 0.0089),
+        OnRemoved: () => addBase('Money', -0.0089)
       })
     ],
     LoadPriority: 1,
@@ -159,13 +181,18 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Unlock money boosting machine</>,
         Cost: { 'Money': 0.6 },
-        OnBought: () => {
+        OnBought() {
           pinIfNotPinned('MoneyBooster')
           setGameState('HasMBM', true)
-          setInterval(() => {
+          this.other = setInterval(() => {
             setGameState('BMBpercents',
               (prev: any) => Math.max(prev - getGameState('BMBminus'), 0))
           }, 100)
+        },
+        OnRemoved() {
+          deletePin('MoneyBooster')
+          setGameState('HasMBM', false)
+          clearInterval(this.other)
         }
       })
     ],
@@ -177,8 +204,10 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Slowdown',
     Levels: levels(4, {
       Cost: (i) => { return { 'Money': i * i } },
-      OnBought: () => (_, level) =>
+      OnBought: () => (level) =>
         setGameState('BMBminus', (prev: any) => prev - (level === 4 ? 0.25 : 0.23)),
+      OnRemoved: () => (level) =>
+        setGameState('BMBminus', (prev: any) => prev + (level === 4 ? 0.25 : 0.23)),
     }),
     LoadPriority: 1,
     Requirements: ['#5'], Unlocks: [],
@@ -189,11 +218,14 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Auto click money boosting machine</>,
         Cost: { 'Money': 499 },
-        OnBought: () => {
-          setInterval(() => {
+        OnBought() {
+          this.other = setInterval(() => {
             setGameState('BMBpercents',
               (prev: any) => Math.min(prev + 7, 100))
           }, 1000)
+        },
+        OnRemoved() {
+          clearInterval(this.other)
         }
       })
     ],
@@ -206,7 +238,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Plus{cur('Money', '0.02')} base</>,
         Cost: { 'Money': 2.5 },
-        OnBought: () => addBase('Money', 0.02)
+        OnBought: () => addBase('Money', 0.02),
+        OnRemoved: () => addBase('Money', -0.02)
       })
     ],
     LoadPriority: 1,
@@ -218,7 +251,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Plus{cur('Money', '0.02')} base</>,
         Cost: { 'Money': 3 },
-        OnBought: () => addBase('Money', 0.02)
+        OnBought: () => addBase('Money', 0.02),
+        OnRemoved: () => addBase('Money', -0.02)
       })
     ],
     LoadPriority: 1,
@@ -230,7 +264,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Plus{cur('Money', '0.03')} base</>,
         Cost: { 'Money': 4 },
-        OnBought: () => addBase('Money', 0.03)
+        OnBought: () => addBase('Money', 0.03),
+        OnRemoved: () => addBase('Money', -0.03)
       })
     ],
     LoadPriority: 1,
@@ -242,10 +277,13 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <><br />Unlock the crystal cave<br /><br />Spawns one crystal every 5 seconds. Can hold maximum 5 crystals at once</>,
         Cost: { 'Money': 10 },
-        OnBought: () => {
+        OnBought() {
           pinIfNotPinned('CrystalMine')
           setGameState('HasCM', true)
-          setGameState('CSTiming', 5000)
+        },
+        OnRemoved() {
+          deletePin('CrystalMine')
+          setGameState('HasCM', false)
         }
       })
     ],
@@ -261,9 +299,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         return <>Crystal spawn speed<br />{fromTo(next + step, next)}</>
       },
       Cost: (i) => { return { 'Crystals': Math.round(i ** 1.6) } },
-      OnBought: () => () => {
-        setGameState('CSTiming', (prev: number) => prev - 250)
-      }
+      OnBought: () => () => setGameState('CSTiming', (prev: number) => prev - 250),
+      OnRemoved: () => () => setGameState('CSTiming', (prev: number) => prev + 250)
     }),
     LoadPriority: 1,
     Requirements: [], Unlocks: [],
@@ -277,7 +314,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         return <>Crystals limit<br />{fromTo(next - step, next)}</>
       },
       Cost: (i) => { return { 'Crystals': Math.round(i ** 1.3) } },
-      OnBought: () => () => setGameState('CSMax', (prev: number) => prev + 1)
+      OnBought: () => () => setGameState('CSMax', (prev: number) => prev + 1),
+      OnRemoved: () => () => setGameState('CSMax', (prev: number) => prev - 1)
     }),
     LoadPriority: 1,
     Requirements: ['#12'], Unlocks: [],
@@ -289,10 +327,11 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         return <>Crystals per spawn<br />{fromTo(i, i + 1)}</>
       },
       Cost: [
-        { 'Crystals': 10 },
+        { 'Crystals': 7 },
         { 'Crystals': 1000 },
       ],
-      OnBought: () => () => setGameState('CSAmount', (prev: number) => prev + 1)
+      OnBought: () => () => setGameState('CSAmount', (prev: number) => prev + 1),
+      OnRemoved: () => () => setGameState('CSAmount', (prev: number) => prev - 1)
     }),
     LoadPriority: 1,
     Requirements: ['#12'], Unlocks: [],
@@ -305,7 +344,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         { 'Money': 20, 'Crystals': 10 },
         { 'Money': 30, 'Crystals': 16 }
       ],
-      OnBought: () => () => addBase('Money', 0.05)
+      OnBought: () => () => addBase('Money', 0.05),
+      OnRemoved: () => () => addBase('Money', -0.05)
     }),
     LoadPriority: 1,
     Requirements: ['#14'], Unlocks: [],
@@ -320,7 +360,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
           'Crystals': Math.round(10 * i ** 1.4),
         }
       },
-      OnBought: () => (_, i) => setGameState('PerCrystal', (prev: number) => prev + i / 10)
+      OnBought: () => (i) => setGameState('PerCrystal', (prev: D) => prev.plus(D(i / 10))),
+      OnRemoved: () => (i) => setGameState('PerCrystal', (prev: D) => prev.minus(D(i / 10))),
     }),
     LoadPriority: 1,
     Requirements: ['#15'], Unlocks: [],
@@ -333,10 +374,14 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Money': Math.round(10),
         'Crystals': Math.round(10),
       },
-      OnBought: () => {
+      OnBought() {
         addBase('XP', 0.00001)
-        setInterval(() => addCurrency('XP'), 1000);
+        this.other = setInterval(() => addCurrency('XP'), 1000);
       },
+      OnRemoved() {
+        addBase('XP', -0.00001)
+        clearInterval(this.other)
+      }
     })],
     LoadPriority: 1,
     Requirements: ['#15'], Unlocks: [],
@@ -356,10 +401,15 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         { 'Money': 100, },
         { 'Money': 110, },
       ],
-      OnBought: () => (_, i) => {
+      OnBought: () => (i) => {
         if (i < 3) addBase('Money', 0.1)
         else if (i < 5) addBase('Money', 0.15)
         else addBase('Money', 0.3)
+      },
+      OnRemoved: () => (i) => {
+        if (i < 3) addBase('Money', -0.1)
+        else if (i < 5) addBase('Money', -0.15)
+        else addBase('Money', -0.3)
       }
     }),
     LoadPriority: 1,
@@ -374,7 +424,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
           'Money': Math.round(20 * i ** 1.3),
         }
       },
-      OnBought: () => () => setGameState('PerCrystal', (prev: number) => prev + 0.25)
+      OnBought: () => () => setGameState('PerCrystal', (prev: D) => prev.plus(D(0.25))),
+      OnRemoved: () => () => setGameState('PerCrystal', (prev: D) => prev.minus(D(0.25))),
     }),
     LoadPriority: 1,
     Requirements: ['#16'], Unlocks: [],
@@ -391,19 +442,22 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         { 'Money': 160, },
       ],
       OnBought: [
-        () => setGameState('PerCrystal', (prev: number) => prev + 0.4),
-        () => setGameState('PerCrystal', (prev: number) => prev + 0.6),
+        () => setGameState('PerCrystal', (prev: D) => prev.plus(D(0.4))),
+        () => setGameState('PerCrystal', (prev: D) => prev.plus(D(0.6))),
+      ],
+      OnRemoved: [
+        () => setGameState('PerCrystal', (prev: D) => prev.minus(D(0.4))),
+        () => setGameState('PerCrystal', (prev: D) => prev.minus(D(0.6))),
       ]
     }),
     LoadPriority: 1,
     Requirements: ['#18'], Unlocks: [],
   },
 
-
   '#20A': {
     Label: 'Active',
     Levels: [level({
-      Description: <>{cur('Crystals', '2x')} gain, 100x {id('#20B', "#20B's")}, {id('#20B', "#22B's")} price</>,
+      Description: <>{cur('Crystals', '2x')} gain, 100x {id('#20B', "#20B's")} price</>,
       Cost: {
         'Money': 100,
         'Crystals': 100,
@@ -412,83 +466,99 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         multUpgLvl('#20B', 100, 1)
 
         changeMulti('Crystals', 'active', 2)
+      },
+      OnRemoved: () => {
+        multUpgLvl('#20B', 1 / 100, 1)
+
+        deleteMulti('Crystals', 'active')
       }
     })],
     LoadPriority: 1,
     Requirements: ['#19'], Unlocks: [],
   },
+  '#21A': {
+    Label: 'Active 2',
+    Levels: [level({
+      Description: <>{cur('Crystals', '1.5x')} gain</>,
+      Cost: {
+        'Money': 100,
+        'Crystals': 200,
+      },
+      OnBought: () => changeMulti('Crystals', 'active2', 1.5),
+      OnRemoved: () => deleteMulti('Crystals', 'active2')
+    })],
+    LoadPriority: 1,
+    Requirements: ['#20A'], Unlocks: [],
+  },
+  '#22A': {
+    Label: 'Active 3',
+    Levels: [level({
+      Description: <>{cur('Crystals', '1.5x')} gain</>,
+      Cost: {
+        'Money': 100,
+        'Crystals': 500,
+      },
+      OnBought: () => changeMulti('Crystals', 'active3', 1.5),
+      OnRemoved: () => deleteMulti('Crystals', 'active3')
+    })],
+    LoadPriority: 1,
+    Requirements: ['#21A'], Unlocks: [],
+  },
+
   '#20B': {
     Label: 'Passive',
     Levels: [level({
-      Description: <>Start generating{cur('Crystals', '0.1')} per second, but 100x {id('#20A', "#20A's")} price</>,
+      Description: <>Start generating{cur('Crystals', '3')} per second, but 100x {id('#20A', "#20A's")} price</>,
       Cost: {
         'Money': 100,
         'Crystals': 100,
       },
-      OnBought: () => {
+      OnBought() {
         multUpgLvl('#20A', 100, 1)
 
-        addBase('Crystals', 0.1)
-        setInterval(() => addCurrency('Crystals'), 1000);
+        addBase('Crystals', 3)
+        this.other = setInterval(() => addCurrency('Crystals'), 1000);
+      },
+      OnRemoved() {
+        multUpgLvl('#20A', 1 / 100, 1)
+
+        addBase('Crystals', -3)
+        clearInterval(this.other)
       }
     })],
     LoadPriority: 1,
     Requirements: ['#19'], Unlocks: [],
   },
-  '#21': {
-    Label: 'Snake',
+  '#21B': {
+    Label: 'Passive 2',
     Levels: [level({
-      Description: <>Unlock the snake minigame that lets you earn apples that boost your crystals</>,
+      Description: <>Plus{cur('Crystals', '5')} per second</>,
       Cost: {
         'Money': 100,
-        'Crystals': 100,
+        'Crystals': 200,
       },
-      OnBought: () => {
-        multUpgLvl('#20A', 100, 1)
-
-        addBase('Crystals', 0.1)
-        setInterval(() => addCurrency('Crystals'), 1000);
-      }
+      OnBought: () => addBase('Crystals', 5),
+      OnRemoved: () => addBase('Crystals', -5)
     })],
     LoadPriority: 1,
-    Requirements: ['#19'], Unlocks: [],
-  },
-  '#22A': {
-    Label: 'Snake',
-    Levels: [level({
-      Description: <>Apples boost crystals earned</>,
-      Cost: {
-        'Money': 100,
-        'Crystals': 100,
-      },
-      OnBought: () => {
-        multUpgLvl('#20A', 100, 1)
-
-        addBase('Crystals', 0.1)
-        setInterval(() => addCurrency('Crystals'), 1000);
-      }
-    })],
-    LoadPriority: 1,
-    Requirements: ['#19'], Unlocks: [],
+    Requirements: ['#20B'], Unlocks: [],
   },
   '#22B': {
-    Label: 'Snake',
+    Label: 'Passive 3',
     Levels: [level({
-      Description: <>Apples boost passive crystal generation</>,
+      Description: <>Plus{cur('Crystals', '12')} per second</>,
       Cost: {
         'Money': 100,
-        'Crystals': 100,
+        'Crystals': 500,
       },
-      OnBought: () => {
-        multUpgLvl('#20A', 100, 1)
-
-        addBase('Crystals', 0.1)
-        setInterval(() => addCurrency('Crystals'), 1000);
-      }
+      OnBought: () => addBase('Crystals', 12),
+      OnRemoved: () => addBase('Crystals', -12)
     })],
     LoadPriority: 1,
-    Requirements: ['#19'], Unlocks: [],
+    Requirements: ['#21B'], Unlocks: [],
   },
+
+
 }
 
 function fromTo(from: any, to: any) {
@@ -544,9 +614,38 @@ function getLevel(id: string) {
   return BoughtUpgrades[id] || 0
 }
 
+function setLevel(id: string, level: number) {
+  const upgInfo = Upgrades[id]
+  const lvls = upgInfo.Levels
+
+  const currentLvl = getLevel(id)
+  const targetLvl = Math.max(0, Math.min(level, lvls.length))
+
+  const run = (i: number, action: () => void) => {
+    try { action() }
+    catch (e) {
+      console.warn(`setLevel - id: ${id}, lvl: ${i + 1}, error: See below`)
+      console.error(e)
+    }
+  }
+
+  for (let i = currentLvl; i < targetLvl; i++) {
+    run(i, () => lvls[i].OnBought(i + 1, false))
+  }
+
+  for (let i = currentLvl - 1; i >= targetLvl; i--) {
+    run(i, () => lvls[i].OnRemoved(i + 1))
+  }
+
+  BoughtUpgrades[id] = targetLvl
+  localStorage.setItem('boughtUpgrades', JSON.stringify(BoughtUpgrades))
+
+  upgInfo.setState?.(targetLvl)
+}
+
 function buyUpgrade(id: string) {
   const upgInfo = Upgrades[id]
-  let level = getLevel(id)
+  const level = getLevel(id)
 
   const lvls = upgInfo.Levels
   const lvlInfo = lvls[level]
@@ -579,72 +678,33 @@ function buyUpgrade(id: string) {
     }
   }
 
-  level += 1
-  BoughtUpgrades[id] = level
-  localStorage.setItem('boughtUpgrades', JSON.stringify(BoughtUpgrades))
-  upgInfo.setState?.(level)
-  try { lvlInfo.OnBought(false, level) }
-  catch (e) {
-    console.warn(`buyUpgrade - id: ${id}, lvl: ${level}, error: See below`)
-    console.error(e)
-  }
+  setLevel(id, level + 1)
 
   return [true, 'Success']
-}
-
-function loadUpgrade(id: string, level: number) {
-  const upgInfo = Upgrades[id]
-  const lvls = upgInfo.Levels
-
-  // console.log(id, level)
-  // console.log(upgInfo)
-  // console.log(lvls)
-
-  for (let i = 0; i <= level - 1; i++) {
-    // console.log(i)
-    try { lvls[i].OnBought(true, i + 1) }
-    catch (e) {
-      console.warn(`loadUpgrade - id: ${id}, lvl: ${level}, error: See below`)
-      console.error(e)
-
-      if (!lvls[i]) {
-        console.warn('Clearing local storage because:')
-        console.warn(`Non existent level: ${i} in upgrade: ${id}`)
-        localStorage.clear()
-      }
-    }
-  }
-
-  upgInfo.setState?.(level)
 }
 
 function loadSavedUpgrades() {
   const savedUnparsed = localStorage.getItem('boughtUpgrades')
   if (savedUnparsed) {
-    const saved = JSON.parse(savedUnparsed)
+    const saved: Record<string, number> = JSON.parse(savedUnparsed)
+
     for (const id in saved) {
-      if (!Upgrades[id]) {
-        console.warn('Clearing local storage because:')
-        console.warn(`Non existent upgrade: ${id}`)
-        localStorage.clear()
-        continue
-      }
-      BoughtUpgrades[id] = saved[id]
+      if (!Upgrades[id]) delete saved[id]
     }
-  }
+    
+    const sorted = Object.entries(saved).sort(
+      ([a], [b]) => Upgrades[b].LoadPriority - Upgrades[a].LoadPriority
+    )
 
-  const sorted = Object.entries(BoughtUpgrades).sort(
-    ([a], [b]) => Upgrades[b].LoadPriority - Upgrades[a].LoadPriority
-  )
-
-  for (const [id, lvl] of sorted) {
-    loadUpgrade(id, lvl)
+    for (const [id, lvl] of sorted) {
+      setLevel(id, lvl)
+    }
   }
 }
 
 export {
   Upgrades, BoughtUpgrades,
-  buyUpgrade, loadUpgrade, getLevel,
+  buyUpgrade, getLevel, setLevel,
   loadSavedUpgrades,
   type UpgradeItem, type UpgradeState
 }
