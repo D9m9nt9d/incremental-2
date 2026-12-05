@@ -65,12 +65,26 @@ function setCurrency(name: CurrencyName, value: Decimal.Instance) {
   localStorage.setItem(name, value.toString())
 };
 
-function addCurrency(name: CurrencyName, amount?: Decimal.Instance) {
+function addCurrency(name: CurrencyName) {
   const currency = Currencies[name];
-  amount = amount ?? currency.Per;
+  let amount = currency.Per;
   const activeMultis = currency.ActiveMultis;
   for (const key in activeMultis) {
     amount = amount.times(activeMultis[key]);
+  };
+  setCurrency(name, currency.Value.plus(amount));
+}
+
+type OptionalDecimal = Decimal.Instance | null
+
+function addCurrencyCustom(name: CurrencyName, base?: OptionalDecimal, multis?: OptionalDecimal, respectActiveMultis: boolean = true) {
+  const currency = Currencies[name];
+  let amount = (base ?? currency.Base).times(multis ?? currency.Multis);
+  if (respectActiveMultis) {
+    const activeMultis = currency.ActiveMultis;
+    for (const key in activeMultis) {
+      amount = amount.times(activeMultis[key]);
+    };
   };
   setCurrency(name, currency.Value.plus(amount));
 }
@@ -137,7 +151,7 @@ function formatCurrency(value: Decimal.Value, places = 2): string {
 // }, 3000);
 
 export {
-  Currencies, setCurrency, addCurrency,
+  Currencies, setCurrency, addCurrency, addCurrencyCustom,
   addBase, addMulti, changeMulti, deleteMulti,
   formatCurrency,
   type CurrencyName

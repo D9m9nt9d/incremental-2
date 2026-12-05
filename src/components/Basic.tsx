@@ -6,7 +6,7 @@ import Bar from "./Bar.tsx"
 import crystalsIcon from '/src/assets/images/crystal.svg'
 import crystalsCave from '/src/assets/images/crystalcave.webp'
 import { removeFromArray } from "../scripts/utils.ts"
-import { addCurrency } from "../scripts/currencies.ts"
+import { addCurrencyCustom } from "../scripts/currencies.ts"
 
 function MoneyBoostingMachine() {
   const percentage = useGameState('BMBpercents')
@@ -51,7 +51,7 @@ function CrystalMine() {
   }
 
   function onHover(index: number) {
-    addCurrency('Crystals', getGameState('PerCrystal'))
+    addCurrencyCustom('Crystals', getGameState('PerCrystal'))
     setGameState('Crystals', (prev: any) => removeFromArray(prev, index))
   }
 

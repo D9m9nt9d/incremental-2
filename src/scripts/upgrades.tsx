@@ -1,5 +1,5 @@
 import { Decimal as D } from "decimal.js"
-import { addBase, addCurrency, changeMulti, Currencies, deleteMulti, setCurrency, type CurrencyName } from "./currencies.ts"
+import { addBase, addCurrency, addMulti, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
 import type { ReactNode } from "react"
 import Currency from "../components/Currency.tsx"
 import Id from "../components/Id.tsx"
@@ -458,12 +458,12 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       OnBought: () => {
         multUpgLvl('#20B', 100, 1)
 
-        changeMulti('Crystals', 'active', 2)
+        addMulti('Crystals', 2)
       },
       OnRemoved: () => {
         multUpgLvl('#20B', 1 / 100, 1)
 
-        deleteMulti('Crystals', 'active')
+        addMulti('Crystals', 1 / 2)
       }
     })],
     LoadPriority: 1,
@@ -477,8 +477,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Money': 100,
         'Crystals': 200,
       },
-      OnBought: () => changeMulti('Crystals', 'active2', 1.5),
-      OnRemoved: () => deleteMulti('Crystals', 'active2')
+      OnBought: () => addMulti('Crystals', 1.5),
+      OnRemoved: () => addMulti('Crystals', 1 / 1.5)
     })],
     LoadPriority: 1,
     Requirements: ['#20A'], Unlocks: [],
@@ -491,8 +491,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Money': 100,
         'Crystals': 500,
       },
-      OnBought: () => changeMulti('Crystals', 'active3', 1.5),
-      OnRemoved: () => deleteMulti('Crystals', 'active3')
+      OnBought: () => addMulti('Crystals', 1.5),
+      OnRemoved: () => addMulti('Crystals', 1 / 1.5)
     })],
     LoadPriority: 1,
     Requirements: ['#21A'], Unlocks: [],
@@ -559,8 +559,14 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Money': 500,
         'Crystals': 3000,
       },
-      OnBought: () => addBase('Crystals', 0),
-      OnRemoved: () => addBase('Crystals', -0)
+      OnBought() {
+        addMulti('Crystals', 2)
+        addMulti('Money', 2)
+      },
+      OnRemoved() {
+        addMulti('Crystals', 1 / 2)
+        addMulti('Money', 1 / 2)
+      }
     })],
     LoadPriority: 1,
     ReqType: 'Any',
