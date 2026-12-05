@@ -4,6 +4,7 @@ import { type UpgradeState, buyUpgrade, getLevel, Upgrades } from '../scripts/up
 import { Currencies, formatCurrency, type CurrencyName } from '../scripts/currencies'
 import Currency from './Currency.tsx'
 import { random, setConfettiContainer } from '../scripts/utils.ts';
+import { notify } from './Notify.tsx';
 
 function Upgrade({ id, className, style }: {
   id: string, className?: string, style?: ''
@@ -85,11 +86,7 @@ function Upgrade({ id, className, style }: {
 
   function onClick(e: React.MouseEvent<HTMLDivElement>) {
     const [success, reason] = buyUpgrade(id)
-    if (!success) {
-      console.warn(reason)
-    } else {
-      console.log('success')
-    }
+    if (!success) notify(reason)
     doParticles(e, success ? 40 : random(3, 6))
   }
 

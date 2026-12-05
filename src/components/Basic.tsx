@@ -130,6 +130,7 @@ function Basic() {
         <Upgrade className="mr-5" id='#22A' />
         <Upgrade className="ml-5" id='#22B' />
       </Row>
+      <Upgrade className="mt-15 ml-5" id='#23' />
     </div>
   )
 }

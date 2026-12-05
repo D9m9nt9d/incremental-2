@@ -1,11 +1,14 @@
 import { useLayoutEffect, useRef } from "react"
 import { Upgrades } from "../scripts/upgrades.tsx"
 import Basic from "./Basic.tsx"
+import { Notifications } from './Notify.tsx';
 
 function Middle() {
   return (
     <div className="flex flex-column relative">
       <Basic />
+      <Notifications />
+
       <Paths />
     </div>
   )
@@ -16,7 +19,7 @@ export default Middle
 
 
 const EDGES = Object.entries(Upgrades).flatMap(([from, u]) =>
-  u.Unlocks.map(to => ({ key: `${from}->${to}`, from, to }))
+  u.Unlocks.map(to => ({ key: `${from}->${to}`, from, to, dashed: Upgrades[to].ReqType==='Any' }))
 )
 
 function Paths() {
@@ -40,7 +43,7 @@ function Paths() {
     const compute = () => {
       const origin = container.getBoundingClientRect()
 
-      for (const { key, from, to } of EDGES) {
+      for (const { key, from, to, dashed } of EDGES) {
         const line = lineRefs.current.get(key)
         if (!line) continue
 
@@ -61,6 +64,7 @@ function Paths() {
         line.setAttribute('x2', String(t.left + t.width / 2 - origin.left))
         line.setAttribute('y2', String(t.top - origin.top + EXTEND))
         line.setAttribute('visibility', 'visible')
+        line.setAttribute('stroke-dasharray', dashed ? '14.5 3' : '0')
       }
     }
 

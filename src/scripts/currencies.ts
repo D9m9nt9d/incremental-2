@@ -22,7 +22,7 @@ interface CurrencyItem {
   className: string
 };
 
-type CurrencyName = keyof typeof Currencies;
+type CurrencyName = keyof typeof Currencies & string;
 
 const Currencies = {
   Money: createCurrency('Money',

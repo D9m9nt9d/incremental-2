@@ -25,6 +25,7 @@ interface UpgradeLevel {
 type UpgradeItem = {
   Label: string
   Levels: UpgradeLevel[]
+  ReqType?: 'All' | 'Any'
   Requirements: string[]
   Unlocks: string[]
   LoadPriority: number
@@ -32,15 +33,7 @@ type UpgradeItem = {
   FallbackDescription?: ReactNode
 }
 
-function level({ Description, Cost, Check, CostLabel, OnBought, OnRemoved }: {
-  Description?: ReactNode
-  Cost?: Cost
-  Check?: Check
-  CostLabel?: ReactNode
-  OnBought: OnBought
-  OnRemoved: OnRemoved
-  other?: any
-}) {
+function level({ Description, Cost, Check, CostLabel, OnBought, OnRemoved }: UpgradeLevel): UpgradeLevel {
   return {
     Description: Description,
     OnBought: OnBought,
@@ -48,7 +41,7 @@ function level({ Description, Cost, Check, CostLabel, OnBought, OnRemoved }: {
     Cost: Cost,
     Check: Check,
     CostLabel: CostLabel,
-  } as UpgradeLevel
+  }
 }
 
 type PerLevel<T> = ((level: number) => T) | T[]
@@ -558,7 +551,21 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Requirements: ['#21B'], Unlocks: [],
   },
 
-
+  '#23': {
+    Label: '',
+    Levels: [level({
+      Description: <>{cur('Crystals', '2x,')}{cur('Money', '2x')}</>,
+      Cost: {
+        'Money': 500,
+        'Crystals': 3000,
+      },
+      OnBought: () => addBase('Crystals', 0),
+      OnRemoved: () => addBase('Crystals', -0)
+    })],
+    LoadPriority: 1,
+    ReqType: 'Any',
+    Requirements: ["#22B", "#22A"], Unlocks: [],
+  },
 }
 
 function fromTo(from: any, to: any) {
@@ -614,7 +621,7 @@ function getLevel(id: string) {
   return BoughtUpgrades[id] || 0
 }
 
-function setLevel(id: string, level: number) {
+function setLevel(id: string, level: number, loaded: boolean = false) {
   const upgInfo = Upgrades[id]
   const lvls = upgInfo.Levels
 
@@ -629,10 +636,12 @@ function setLevel(id: string, level: number) {
     }
   }
 
+  // upgrade 1 > 2 > 3 > 4
   for (let i = currentLvl; i < targetLvl; i++) {
-    run(i, () => lvls[i].OnBought(i + 1, false))
+    run(i, () => lvls[i].OnBought(i + 1, loaded))
   }
 
+  // downgrade 6 > 5 > 4 > 3
   for (let i = currentLvl - 1; i >= targetLvl; i--) {
     run(i, () => lvls[i].OnRemoved(i + 1))
   }
@@ -643,7 +652,7 @@ function setLevel(id: string, level: number) {
   upgInfo.setState?.(targetLvl)
 }
 
-function buyUpgrade(id: string) {
+function buyUpgrade(id: string): [boolean, string] {
   const upgInfo = Upgrades[id]
   const level = getLevel(id)
 
@@ -653,11 +662,15 @@ function buyUpgrade(id: string) {
   const Maxed = !lvlInfo
   if (Maxed) return [false, 'Upgrade is at max level']
 
-  let missingId: string | false = false
-  upgInfo.Requirements.forEach(otherId => {
-    if (!missingId && getLevel(otherId) === 0) missingId = otherId
-  })
-  if (missingId) return [false, `Missing upgrade ${missingId}`]
+  if (upgInfo.ReqType === 'Any') {
+    const hasAny = upgInfo.Requirements.some(id => getLevel(id) > 0)
+    if (!hasAny && upgInfo.Requirements[0])
+      return [false, `Requires one of: ${upgInfo.Requirements.join(', ')}`]
+  } else {
+    const missingIds = upgInfo.Requirements.filter(id => getLevel(id) === 0)
+    if (missingIds.length > 0)
+      return [false, `Missing upgrade${missingIds.length === 1 ? '' : 's'}: ${missingIds.join(', ')}`]
+  }
 
   if (lvlInfo.Check) {
     const reason = lvlInfo.Check()
@@ -665,10 +678,17 @@ function buyUpgrade(id: string) {
   }
 
   if (lvlInfo.Cost) {
+    const lacking: CurrencyName[] = []
     for (const key in lvlInfo.Cost) {
       const currency = key as CurrencyName
       const needed = lvlInfo.Cost[currency]!
-      if (Currencies[currency].Value.lessThan(needed)) return [false, `Not enough ${currency}`]
+      if (Currencies[currency].Value.lessThan(needed)) lacking.push(currency)
+    }
+
+    if (lacking.length > 0) {
+      const last = lacking.pop()
+      const list = lacking.length > 0 ? `${lacking.join(', ')} and ${last}` : last
+      return [false, `Not enough ${list}`]
     }
 
     for (const key in lvlInfo.Cost) {
@@ -691,13 +711,13 @@ function loadSavedUpgrades() {
     for (const id in saved) {
       if (!Upgrades[id]) delete saved[id]
     }
-    
+
     const sorted = Object.entries(saved).sort(
       ([a], [b]) => Upgrades[b].LoadPriority - Upgrades[a].LoadPriority
     )
 
     for (const [id, lvl] of sorted) {
-      setLevel(id, lvl)
+      setLevel(id, lvl, true)
     }
   }
 }
