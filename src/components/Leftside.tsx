@@ -50,7 +50,8 @@ function CurrencyList(
   return (
     <div>
       <button
-        className="flex items-center gap-2 font-bold text-white bg-zinc-800 rounded-sm px-2 py-1"
+        className="flex items-center gap-2 font-bold text-white 
+          bg-zinc-800 rounded-sm px-2 py-1 cursor-pointer hover:bg-zinc-700 duration-150"
         onClick={toggle} aria-expanded={!hideRows}
       >
         {name}
@@ -171,7 +172,7 @@ function TestingMode() {
       />
       <button
         className="cursor-pointer bg-gray-300 px-2 py-1"
-        onClick={() => {for (const name in Currencies) setCurrency(name as CurrencyName, Decimal(amount))}}
+        onClick={() => { for (const name in Currencies) setCurrency(name as CurrencyName, Decimal(amount)) }}
       >Set all
       </button>
       <button

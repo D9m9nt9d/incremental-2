@@ -79,7 +79,7 @@ export function Notifications() {
   const list = useSyncExternalStore(subscribe, getSnapshot);
 
   return (
-    <div className="fixed right-4 bottom-4 z-[9999] w-80 max-w-[calc(100vw-2rem)]">
+    <div className="fixed right-4 bottom-4 z-10 w-80 max-w-[calc(100vw-2rem)]">
       {list.map(({ id, text, type, leaving }) => (
         <div key={id}
           className={`grid origin-bottom-right transition-all duration-${ANIMATION_MS} motion-reduce:transition-none ${

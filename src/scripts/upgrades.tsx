@@ -572,6 +572,25 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     ReqType: 'Any',
     Requirements: ["#22B", "#22A"], Unlocks: [],
   },
+
+  '#24': {
+    Label: '',
+    Levels: [level({
+      Description: <>{cur('Crystals', 'Crystals')}{s(' burner machine')}{s('(burn crystals to get a money boost)', 'text-sm opacity-80')}</>,
+      Cost: {
+        'Money': 250,
+        'Crystals': 1000,
+      },
+      OnBought() {
+
+      },
+      OnRemoved() {
+
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ["#23"], Unlocks: [],
+  },
 }
 
 function fromTo(from: any, to: any) {
@@ -580,6 +599,10 @@ function fromTo(from: any, to: any) {
 
 function cur(currency: CurrencyName, text?: string) {
   return (<>&#8201;<Currency id={currency} text={text} /></>)
+}
+
+function s(text: string, className?: string) {
+  return (<span className={className}>{text}</span>)
 }
 
 function id(id: string, text?: string) {
