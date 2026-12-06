@@ -576,7 +576,9 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#24': {
     Label: '',
     Levels: [level({
-      Description: <>{cur('Crystals', 'Crystals')}{s(' burner machine')}{s('(burn crystals to get a money boost)', 'text-sm opacity-80')}</>,
+      Description: <>{cur('Crystals', 'Crystals')}{s(' burner machine')}
+        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}
+        {s('(W.I.P.) (Coming in 2028)', 'text-xs opacity-80')}</>,
       Cost: {
         'Money': 250,
         'Crystals': 1000,

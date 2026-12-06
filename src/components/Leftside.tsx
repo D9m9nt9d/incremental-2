@@ -51,7 +51,7 @@ function CurrencyList(
     <div>
       <button
         className="flex items-center gap-2 font-bold text-white 
-          bg-zinc-800 rounded-sm px-2 py-1 cursor-pointer hover:bg-zinc-700 duration-150"
+          bg-zinc-800 rounded-sm px-2 py-1 mb-0.2 cursor-pointer hover:bg-zinc-700 duration-150"
         onClick={toggle} aria-expanded={!hideRows}
       >
         {name}
