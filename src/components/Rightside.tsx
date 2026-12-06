@@ -17,41 +17,62 @@ function Scrollables({ pinned, editing }: {
   editing: boolean
 }) {
   const names = (Object.keys(pinned) as ScrollableName[])
-    .filter((name) => editing || pinned[name])
     .sort((a, b) => scrollables[a].index - scrollables[b].index)
 
-  if (names.length === 0) {
-    return (
-      <p className="px-2.5 py-2 text-xs text-zinc-500">
-        Nothing is pinned...
-      </p>
-    )
-  }
+  const anyVisible = editing || names.some((name) => pinned[name])
 
   return (
-    <ul className="flex flex-col gap-0.5 overflow-y-auto p-0.5">
-      {names.map((name) => {
-        const info = scrollables[name]
-        const isPinned = pinned[name]
+    <>
+      <div
+        className={`grid transition-[grid-template-rows,opacity] duration-500 motion-reduce:transition-none
+          ${anyVisible ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100'}`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <p className="px-2.5 pt-3 pb-1 text-xs text-zinc-500">
+            Nothing is pinned...
+          </p>
+        </div>
+      </div>
 
-        return (
-          <li key={name}>
-            <button
-              className={`group flex items-center gap-2 w-full rounded-sm px-2.5 py-1.5 select-none
-                cursor-pointer transition-all hover:bg-zinc-900/5 motion-reduce:transition-none
-                ${editing && isPinned ? 'bg-zinc-900/5 duration-250' : 'duration-200'}`}
-              onClick={editing ? () => setPin(name, !isPinned) : () => scrollTo(name)}
+      <ul className="flex flex-col p-0.5 overflow-y-auto
+        scrollbar-track-transparent scrollbar-thumb-neutral-500">
+        {names.map((name) => {
+          const info = scrollables[name]
+          const isPinned = pinned[name]
+          const shown = editing || isPinned
+
+          return (
+            <li key={name}
+              className={`grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none
+                ${shown ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0 pointer-events-none'}`}
             >
-              {editing && <img src={pinIcon} alt="" draggable="false"
-                className={`size-4 object-contain transition duration-200 motion-reduce:transition-none
-                  ${isPinned ? '-rotate-45 scale-110' : 'opacity-35 grayscale group-hover:opacity-70'}`}
-              />}
-              <span className={info.className}>{info.display}</span>
-            </button>
-          </li>
-        )
-      })}
-    </ul>
+              <div className={`min-h-0 overflow-hidden ${shown ? 'py-px' : ''}`}>
+                <button
+                  disabled={!shown}
+                  className={`group flex items-center w-full rounded-sm px-2.5 py-1.5 select-none
+                    cursor-pointer transition-colors hover:bg-zinc-900/5 motion-reduce:transition-none
+                    ${editing && isPinned ? 'bg-zinc-900/5 duration-250' : 'duration-200'}`}
+                  onClick={editing ? () => setPin(name, !isPinned) : () => scrollTo(name)}
+                >
+                  <img
+                    src={pinIcon} alt="" draggable="false"
+                    className={`object-contain transition-[width,height,opacity,rotate,scale,filter,margin-right] duration-200 motion-reduce:transition-none
+                      ${editing ? 'size-4 mr-2' : 'size-0 mr-0'}
+                      ${isPinned ? '-rotate-45 scale-110' : 'grayscale'}
+                      ${!editing
+                        ? 'opacity-0'
+                        : isPinned
+                          ? 'opacity-100'
+                          : 'opacity-35 group-hover:opacity-70'}`}
+                  />
+                  <span className={info.className}>{info.display}</span>
+                </button>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 
@@ -62,9 +83,10 @@ function RightSide() {
   if (Object.keys(pinned).length === 0) return null
 
   return (
-    <div className='fixed right-1 top-1 z-5 flex flex-col
-     max-h-[calc(100dvh-1.5rem)] min-w-40 gap-1 rounded-md bg-zinc-100 p-1 text-zinc-900'>
-      <header className="flex items-center justify-between border-zinc-100 pb-1.5 pl-2">
+    <div className={`fixed right-1 top-1 z-5 max-h-[calc(100dvh-0.55rem)] 
+      transition-[min-width] duration-200 ease-in-out ${editing ? 'min-w-46' : 'min-w-40'}
+      flex flex-col gap-0.2 rounded-md bg-zinc-100 text-zinc-900 p-1`}>
+      <header className="flex items-center justify-between border-zinc-100 pl-2">
         <h2 className="font-bold">Pinned</h2>
         <button onClick={() => setEditing(prev => !prev)}
           className="bg-zinc-200/60 hover:bg-zinc-200 border-zinc-200/80

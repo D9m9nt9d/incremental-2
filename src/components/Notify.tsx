@@ -75,7 +75,7 @@ function subscribe(listener: () => void) {
 
 const getSnapshot = () => items;
 
-export function Notifications() {
+export default function Notifications() {
   const list = useSyncExternalStore(subscribe, getSnapshot);
 
   return (

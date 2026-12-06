@@ -1,6 +1,7 @@
 import Leftside from './components/Leftside.tsx'
 import Middle from './components/Middle.tsx'
 import RightSide from './components/Rightside.tsx'
+import Notifications from './components/Notify.tsx';
 
 function App() {
   return (
@@ -8,6 +9,7 @@ function App() {
       <Leftside />
       <Middle />
       <RightSide />
+      <Notifications />
     </div>
   )
 }

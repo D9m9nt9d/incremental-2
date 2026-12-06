@@ -74,6 +74,16 @@ function CrystalMine() {
   )
 }
 
+function CrystalBurner() {
+  
+
+  return (
+    <div id="CrystalBurner" className="w-140 h-100 mt-20 mb-5 relative flex flex-wrap place-content-center">
+      
+    </div>
+  )
+}
+
 function Basic() {
   const hasBoostMachine = useGameState('HasMBM')
   const hasCrystalMine = useGameState('HasCM')

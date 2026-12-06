@@ -1,13 +1,11 @@
 import { useLayoutEffect, useRef } from "react"
 import { Upgrades } from "../scripts/upgrades.tsx"
 import Basic from "./Basic.tsx"
-import { Notifications } from './Notify.tsx';
 
 function Middle() {
   return (
     <div className="flex flex-column relative">
       <Basic />
-      <Notifications />
 
       <Paths />
     </div>
