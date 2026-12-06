@@ -1,10 +1,13 @@
 import { Decimal as D } from "decimal.js"
-import { addBase, addCurrency, addMulti, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
 import type { ReactNode } from "react"
-import Currency from "../components/Currency.tsx"
-import Id from "../components/Id.tsx"
+
+import { addBase, addCurrency, addMulti, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
 import { deletePin, pinIfNotPinned } from "./scrollables.ts"
-import { getGameState, setGameState } from "./gameStates.ts"
+import { setGameState } from "./gameStates.ts"
+
+import Currency from "../components/Currency.tsx"
+import Row from "../components/Row.tsx"
+import Id from "../components/Id.tsx"
 
 type Cost = Partial<Record<CurrencyName, D.Value>>
 type Check = () => true | string
@@ -572,7 +575,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Crystal burner',
     Levels: [level({
       Description: <>{cur('Crystals', 'Crystals')}{s(' burner machine')}
-        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}</>,
+        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}
+        {s('(Prices will be balanced later)', 'text-xs opacity-60')}</>,
       Cost: {
         'Money': 250,
         'Crystals': 1000,
@@ -592,66 +596,74 @@ const Upgrades: { [key: string]: UpgradeItem } = {
 
   '#25': {
     Label: '',
-    Levels: [level({
-      Description: <>Burning crystals is more effective<br/>{s("(more fuel per burn)", 'opacity-80 text-sm')}</>,
-      Cost: {
-        'Money': 10,
-        'Crystals': 5,
+    FallbackDescription: <>Burning crystals is more effective<br />{s("(more fuel per burn)", 'opacity-80 text-sm')}</>,
+    Levels: levels(3, {
+      Cost: (i) => {
+        return {
+          'Money': 600 * i,
+          'Crystals': 750 * i,
+        }
       },
-      OnBought: () => setGameState('CBPlus', (prev: number) => prev + 1),
-      OnRemoved: () => setGameState('CBPlus', (prev: number) => prev - 1),
-    })],
+      OnBought: () => () => setGameState('CBPlus', (prev: number) => prev + 1),
+      OnRemoved: () => () => setGameState('CBPlus', (prev: number) => prev - 1),
+    }),
     LoadPriority: 1,
     Requirements: ["#24"], Unlocks: [],
   },
 
   '#26': {
     Label: '',
-    Levels: [level({
-      Description: <>Lose fuel more slowly</>,
-      Cost: {
-        'Money': 10,
-        'Crystals': 5,
+    FallbackDescription: 'Lose fuel more slowly',
+    Levels: levels(3, {
+      Cost: (i) => {
+        return {
+          'Money': 750 * i,
+          'Crystals': 950 * i,
+        }
       },
-      OnBought: () => setGameState('CBMinus', (prev: number) => prev - 0.1),
-      OnRemoved: () => setGameState('CBMinus', (prev: number) => prev + 0.1),
-    })],
+      OnBought: () => () => setGameState('CBMinus', (prev: number) => prev - 0.04),
+      OnRemoved: () => () => setGameState('CBMinus', (prev: number) => prev + 0.04),
+    }),
     LoadPriority: 1,
     Requirements: ["#25"], Unlocks: [],
   },
 
   '#27': {
     Label: '',
-    Levels: [level({
-      Description: <>Cheaper fuel ({cur('Crystals', '-5')} )</>,
-      Cost: {
-        'Money': 10,
-        'Crystals': 5,
+    FallbackDescription: <>Cheaper fuel <Row>({cur('Crystals', '-5')} )</Row></>,
+    Levels: levels(15, {
+      Cost: (i) => {
+        return {
+          'Money': 400 * i,
+          'Crystals': 600 * i,
+        }
       },
-      OnBought: () => setGameState('CBCost', (prev: D.Instance) => prev.plus(-5)),
-      OnRemoved: () => setGameState('CBCost', (prev: D.Instance) => prev.plus(5)),
-    })],
+      OnBought: () => () => setGameState('CBCost', (prev: D.Instance) => prev.plus(-5)),
+      OnRemoved: () => () => setGameState('CBCost', (prev: D.Instance) => prev.plus(5)),
+    }),
     LoadPriority: 1,
     Requirements: ["#25"], Unlocks: [],
   },
 
   '#28': {
     Label: '',
-    Levels: [level({
-      Description: <>Bigger money boost (+1x),<br/>but more expensive fuel<span className='flex flex-row'>({cur('Crystals', '+20 ')})</span></>,
-      Cost: {
-        'Money': 10,
-        'Crystals': 5,
+    FallbackDescription: <>Bigger money boost (+1x),<br />but more expensive fuel <Row>({cur('Crystals', '+10 ')})</Row></>,
+    Levels: levels(5, {
+      Cost: (i) => {
+        return {
+          'Money': 700 * i,
+          'Crystals': 700 * i,
+        }
       },
-      OnBought() {
+      OnBought: () => () => {
         setGameState('CBCost', (prev: D.Instance) => prev.plus(10))
         setGameState('CBMoneyMax', (prev: number) => prev + 1)
       },
-      OnRemoved() {
+      OnRemoved: () => () => {
         setGameState('CBCost', (prev: D.Instance) => prev.plus(-10))
         setGameState('CBMoneyMax', (prev: number) => prev - 1)
       }
-    })],
+    }),
     LoadPriority: 1,
     Requirements: ["#27"], Unlocks: [],
   },
@@ -673,21 +685,23 @@ const Upgrades: { [key: string]: UpgradeItem } = {
 
   '#30': {
     Label: '',
-    Levels: [level({
-      Description: <>Bigger crystal boost (+1x),<br/>but more expensive fuel<span className='flex flex-row'>({cur('Crystals', '+20 ')})</span></>,
-      Cost: {
-        'Money': 10,
-        'Crystals': 5,
+    FallbackDescription: <>Bigger crystal boost (+1x),<br />but more expensive fuel<Row>({cur('Crystals', '+20 ')})</Row></>,
+    Levels: levels(3, {
+      Cost: (i) => {
+        return {
+          'Money': 1000 * i,
+          'Crystals': 1000 * i,
+        }
       },
-      OnBought() {
+      OnBought: () => () => {
         setGameState('CBCost', (prev: D.Instance) => prev.plus(20))
         setGameState('CBCrystalsMax', (prev: number) => prev + 1)
       },
-      OnRemoved() {
+      OnRemoved: () => () => {
         setGameState('CBCost', (prev: D.Instance) => prev.plus(-20))
         setGameState('CBCrystalsMax', (prev: number) => prev - 1)
       }
-    })],
+    }),
     LoadPriority: 1,
     Requirements: ["#29"], Unlocks: [],
   },
