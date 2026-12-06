@@ -20,6 +20,11 @@ const scrollables = {
     display: 'Crystal mine',
     index: 1
   },
+  CrystalBurner: {
+    className: 'font-[Jost] text-purple-600',
+    display: 'Crystal burner',
+    index: 2
+  },
 } satisfies Record<string, ScrollableItem>;
 
 function pinIfNotPinned(name: ScrollableName) {

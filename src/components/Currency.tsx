@@ -1,7 +1,7 @@
 import { type CurrencyName, Currencies } from "../scripts/currencies.ts"
 
-function Currency({ id, text, size }:
-  { id: CurrencyName, text?: string, size?: number }
+function Currency({ id, text, size, className }:
+  { id: CurrencyName, text?: string, size?: number, className?: string }
 ) {
   const currency = Currencies[id]
 
@@ -11,7 +11,7 @@ function Currency({ id, text, size }:
   const imgSize = size * 4
 
   return (
-    <div className='flex flex-row items-center whitespace-pre-wrap w-max h-max'>
+    <div className={'flex flex-row items-center whitespace-pre-wrap w-max h-max ' + (className ?? '')}>
       {currency.Icon
         ? <img draggable='false' style={{ height: `${imgSize}px` }} src={currency.Icon} alt={alt} />
         : alt}

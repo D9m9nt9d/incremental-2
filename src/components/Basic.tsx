@@ -1,12 +1,16 @@
-import { getGameState, setGameState, useGameState } from "../scripts/gameStates.ts"
+import Currency from "./Currency.tsx"
 import Upgrade from "./Upgrade.tsx"
 import Row from "./Row.tsx"
 import Bar from "./Bar.tsx"
 
+import { getGameState, setGameState, useGameState } from "../scripts/gameStates.ts"
+import { removeFromArray } from "../scripts/utils.ts"
+import { addCurrencyCustom, formatCurrency } from "../scripts/currencies.ts"
+
 import crystalsIcon from '/src/assets/images/crystal.svg'
 import crystalsCave from '/src/assets/images/crystalcave.webp'
-import { removeFromArray } from "../scripts/utils.ts"
-import { addCurrencyCustom } from "../scripts/currencies.ts"
+
+import { Decimal as D } from "decimal.js"
 
 function MoneyBoostingMachine() {
   const percentage = useGameState('BMBpercents')
@@ -26,7 +30,7 @@ function MoneyBoostingMachine() {
         </span>
       </div>
 
-      <Bar percent={percentage} />
+      <Bar percent={percentage} class1="bg-lime-400" class2="bg-green-400" />
 
       <button
         onClick={onClick}
@@ -74,19 +78,44 @@ function CrystalMine() {
   )
 }
 
-// function CrystalBurner() {
-  
+function CrystalBurner() {
+  const percentage = useGameState('CBpercents')
+  const cost: D.Instance = useGameState('CBCost')
 
-//   return (
-//     <div id="CrystalBurner" className="w-140 h-100 mt-20 mb-5 relative flex flex-wrap place-content-center">
-      
-//     </div>
-//   )
-// }
+  function onClick() {
+    addCurrencyCustom('Crystals', cost.negated(), D(1), false)
+    setGameState('CBpercents', (prev: any) => Math.min(prev + getGameState('CBPlus'), 100))
+  }
+
+  const moneyMulti = useGameState('CBMoneyMulti')
+  const crystalsMulti = useGameState('CBCrystalsMulti')
+
+  return (
+    <div id="CrystalBurner" className="w-90 flex flex-col p-4 border-3
+    border-gray-300 bg-gray-200 font-medium">
+      <span className='text-lg'>Boosts:</span>
+      <div className="grid grid-cols-3 place-items-center tabular-nums gap-x-2 mb-2">
+        <Currency id="Money" text={`${moneyMulti.toFixed(2)}x`} size={5.8} />
+        {crystalsMulti === 0 ? null : <Currency id="Crystals" text={`${crystalsMulti.toFixed(2)}x`} size={5.8} />}
+      </div>
+
+      <Bar percent={percentage} class1="bg-purple-400" class2="bg-purple-500" />
+
+      <button
+        onClick={onClick}
+        className="mt-3 flex flex-row place-content-center select-none
+        border-3 border-gray-400 bg-gray-200 py-2 
+        hover:bg-gray-300 active:translate-y-[1px] active:shadow-none">
+        Burn <Currency id='Crystals' text={formatCurrency(cost)} />
+      </button>
+    </div>
+  )
+}
 
 function Basic() {
   const hasBoostMachine = useGameState('HasMBM')
   const hasCrystalMine = useGameState('HasCM')
+  const hasCrystalBurner = useGameState('HasCB')
 
   return (
     <div className="
@@ -141,7 +170,22 @@ function Basic() {
         <Upgrade className="ml-5" id='#22B' />
       </Row>
       <Upgrade className="mt-15 ml-5" id='#23' />
-      <Upgrade className="mt-15 mr-4" id='#24' />
+      <Row className="mt-10 items-center">
+        <Upgrade className="ml-30 mr-10" id='#24' />
+        {hasCrystalBurner && <CrystalBurner />}
+      </Row>
+      <Row className="mt-15">
+        <Upgrade className="ml-30" id='#25' />
+        <Upgrade className="ml-10" id='#26' />
+      </Row>
+      <Row className="mt-15">
+        <Upgrade className="ml-40" id='#27' />
+        <Upgrade className="ml-10" id='#28' />
+      </Row>
+      <Row className="mt-15">
+        <Upgrade className="ml-50" id='#29' />
+        <Upgrade className="ml-10" id='#30' />
+      </Row>
     </div>
   )
 }

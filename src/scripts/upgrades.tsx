@@ -177,15 +177,10 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         OnBought() {
           pinIfNotPinned('MoneyBooster')
           setGameState('HasMBM', true)
-          this.other = setInterval(() => {
-            setGameState('BMBpercents',
-              (prev: any) => Math.max(prev - getGameState('BMBminus'), 0))
-          }, 100)
         },
         OnRemoved() {
           deletePin('MoneyBooster')
           setGameState('HasMBM', false)
-          clearInterval(this.other)
         }
       })
     ],
@@ -552,7 +547,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   },
 
   '#23': {
-    Label: '',
+    Label: 'Doubles',
     Levels: [level({
       Description: <>{cur('Crystals', '2x,')}{cur('Money', '2x')}</>,
       Cost: {
@@ -574,24 +569,127 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   },
 
   '#24': {
-    Label: '',
+    Label: 'Crystal burner',
     Levels: [level({
       Description: <>{cur('Crystals', 'Crystals')}{s(' burner machine')}
-        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}
-        {s('(W.I.P.) (Coming in 2028)', 'text-xs opacity-80')}</>,
+        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}</>,
       Cost: {
         'Money': 250,
         'Crystals': 1000,
       },
       OnBought() {
-
+        pinIfNotPinned('CrystalBurner')
+        setGameState('HasCB', true)
       },
       OnRemoved() {
-
+        deletePin('CrystalBurner')
+        setGameState('HasCB', false)
       }
     })],
     LoadPriority: 1,
     Requirements: ["#23"], Unlocks: [],
+  },
+
+  '#25': {
+    Label: '',
+    Levels: [level({
+      Description: <>Burning crystals is more effective<br/>{s("(more fuel per burn)", 'opacity-80 text-sm')}</>,
+      Cost: {
+        'Money': 10,
+        'Crystals': 5,
+      },
+      OnBought: () => setGameState('CBPlus', (prev: number) => prev + 1),
+      OnRemoved: () => setGameState('CBPlus', (prev: number) => prev - 1),
+    })],
+    LoadPriority: 1,
+    Requirements: ["#24"], Unlocks: [],
+  },
+
+  '#26': {
+    Label: '',
+    Levels: [level({
+      Description: <>Lose fuel more slowly</>,
+      Cost: {
+        'Money': 10,
+        'Crystals': 5,
+      },
+      OnBought: () => setGameState('CBMinus', (prev: number) => prev - 0.1),
+      OnRemoved: () => setGameState('CBMinus', (prev: number) => prev + 0.1),
+    })],
+    LoadPriority: 1,
+    Requirements: ["#25"], Unlocks: [],
+  },
+
+  '#27': {
+    Label: '',
+    Levels: [level({
+      Description: <>Cheaper fuel ({cur('Crystals', '-5')} )</>,
+      Cost: {
+        'Money': 10,
+        'Crystals': 5,
+      },
+      OnBought: () => setGameState('CBCost', (prev: D.Instance) => prev.plus(-5)),
+      OnRemoved: () => setGameState('CBCost', (prev: D.Instance) => prev.plus(5)),
+    })],
+    LoadPriority: 1,
+    Requirements: ["#25"], Unlocks: [],
+  },
+
+  '#28': {
+    Label: '',
+    Levels: [level({
+      Description: <>Bigger money boost (+1x),<br/>but more expensive fuel<span className='flex flex-row'>({cur('Crystals', '+20 ')})</span></>,
+      Cost: {
+        'Money': 10,
+        'Crystals': 5,
+      },
+      OnBought() {
+        setGameState('CBCost', (prev: D.Instance) => prev.plus(10))
+        setGameState('CBMoneyMax', (prev: number) => prev + 1)
+      },
+      OnRemoved() {
+        setGameState('CBCost', (prev: D.Instance) => prev.plus(-10))
+        setGameState('CBMoneyMax', (prev: number) => prev - 1)
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ["#27"], Unlocks: [],
+  },
+
+  '#29': {
+    Label: '',
+    Levels: [level({
+      Description: <>Fuel boosts crystals (2x)</>,
+      Cost: {
+        'Money': 10,
+        'Crystals': 5,
+      },
+      OnBought: () => setGameState('CBCrystalsMax', (prev: number) => prev + 1),
+      OnRemoved: () => setGameState('CBCrystalsMax', (prev: number) => prev - 1)
+    })],
+    LoadPriority: 1,
+    Requirements: ["#27"], Unlocks: [],
+  },
+
+  '#30': {
+    Label: '',
+    Levels: [level({
+      Description: <>Bigger crystal boost (+1x),<br/>but more expensive fuel<span className='flex flex-row'>({cur('Crystals', '+20 ')})</span></>,
+      Cost: {
+        'Money': 10,
+        'Crystals': 5,
+      },
+      OnBought() {
+        setGameState('CBCost', (prev: D.Instance) => prev.plus(20))
+        setGameState('CBCrystalsMax', (prev: number) => prev + 1)
+      },
+      OnRemoved() {
+        setGameState('CBCost', (prev: D.Instance) => prev.plus(-20))
+        setGameState('CBCrystalsMax', (prev: number) => prev - 1)
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ["#29"], Unlocks: [],
   },
 }
 

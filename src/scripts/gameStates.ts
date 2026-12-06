@@ -25,7 +25,19 @@ function defineGameStates<K extends string>(states: Record<K, GameStateItem>) {
 const gameStates = defineGameStates({
   Pinned: { value: {} },
 
-  HasMBM: { value: false },
+  HasMBM: {
+    value: false,
+    onChanged(value) {
+      if (value) {
+        this.other = setInterval(() => {
+          setGameState('BMBpercents',
+            (prev: any) => Math.max(prev - getGameState('BMBminus'), 0))
+        }, 100)
+      } else {
+        clearInterval(this.other)
+      }
+    }
+  },
   BMBpercents: {
     value: 0,
     onChanged(value) { setGameState('BMBmulti', 1 + value / 100 * 4) }
@@ -36,32 +48,69 @@ const gameStates = defineGameStates({
   },
   BMBminus: { value: 1 },
 
-  HasCM: { value: false,
+  HasCM: {
+    value: false,
     onChanged(value) {
-      if (!value) clearInterval(gameStates.CSTiming.other)
-      else gameStates.CSTiming.onChanged?.(gameStates.CSTiming.value)
+      if (value) gameStates.CSTiming.onChanged?.(gameStates.CSTiming.value)
+      else clearInterval(gameStates.CSTiming.other)
     }
   },
   Crystals: { value: [] },
   PerCrystal: { value: D(1) },
   CSMax: { value: 5 },
   CSAmount: { value: 1 },
-  CSTiming: { value: 5000,
+  CSTiming: {
+    value: 5000,
     onChanged(value) {
       clearInterval(this.other)
       this.other = setInterval(() => {
         const current = getGameState('Crystals')
         const difference = getGameState('CSMax') - current.length
         if (difference <= 0) return
-        
+
         const plus: any[] = []
         const toSpawn = Math.min(difference, getGameState('CSAmount'))
         for (let i = 1; i <= toSpawn; i++) plus.push(createRandomCrystal())
-          
+
         setGameState('Crystals', (prev: any) => [...prev, ...plus])
       }, value)
     }
   },
+
+  HasCB: {
+    value: false,
+    onChanged(value) {
+      if (value) {
+        this.other = setInterval(() => {
+          setGameState('CBpercents',
+            (prev: any) => Math.max(prev - getGameState('CBMinus'), 0))
+        }, 100)
+      } else {
+        clearInterval(this.other)
+      }
+    }
+  },
+  CBpercents: {
+    value: 0,
+    onChanged(value) {
+      setGameState('CBMoneyMulti', 1 + value / 100 * getGameState('CBMoneyMax'))
+      if (getGameState('CBCrystalsMax')) setGameState('CBCrystalsMulti', 1 + value / 100 * getGameState('CBCrystalsMax'))
+    }
+  },
+  CBMoneyMax: { value: 4 },
+  CBMoneyMulti: {
+    value: 1,
+    onChanged(value) { changeMulti('Money', 'CrystalBurner', value) }
+  },
+  CBCrystalsMax: { value: 0 },
+  CBCrystalsMulti: {
+    value: 0,
+    onChanged(value) { changeMulti('Crystals', 'CrystalBurner', value) }
+  },
+  CBMinus: { value: 0.2 },
+  CBPlus: { value: 3 },
+  CBCost: { value: D(100) },
+
 })
 
 function useGameState(name: GameStateName) {
