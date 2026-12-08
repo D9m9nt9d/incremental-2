@@ -5,12 +5,13 @@ import Bar from "./Bar.tsx"
 
 import { getGameState, setGameState, useGameState } from "../scripts/gameStates.ts"
 import { removeFromArray } from "../scripts/utils.ts"
-import { addCurrencyCustom, formatCurrency } from "../scripts/currencies.ts"
+import { addCurrencyCustom, Currencies, formatCurrency } from "../scripts/currencies.ts"
 
 import crystalsIcon from '/src/assets/images/crystal.svg'
 import crystalsCave from '/src/assets/images/crystalcave.webp'
 
 import { Decimal as D } from "decimal.js"
+import { notify } from "./Notify.tsx"
 
 function MoneyBoostingMachine() {
   const percentage = useGameState('BMBpercents')
@@ -83,6 +84,10 @@ function CrystalBurner() {
   const cost: D.Instance = useGameState('CBCost')
 
   function onClick() {
+    if (Currencies.Crystals.Value.lessThan(100)) {
+      notify('Not enough Crystals');
+      return;
+    }
     addCurrencyCustom('Crystals', cost.negated(), D(1), false)
     setGameState('CBpercents', (prev: any) => Math.min(prev + getGameState('CBPlus'), 100))
   }
@@ -175,7 +180,8 @@ function Basic() {
         {hasCrystalBurner && <CrystalBurner />}
       </Row>
       <Row className="mt-15">
-        <Upgrade className="ml-30" id='#25' />
+        <Upgrade className="mt-2" id='#32' />
+        <Upgrade className="ml-15" id='#25' />
         <Upgrade className="ml-10" id='#26' />
       </Row>
       <Row className="mt-15">
@@ -185,6 +191,9 @@ function Basic() {
       <Row className="mt-15">
         <Upgrade className="ml-50" id='#29' />
         <Upgrade className="ml-10" id='#30' />
+      </Row>
+      <Row className="mt-15">
+        <Upgrade className="mr-10" id='#31' />
       </Row>
     </div>
   )

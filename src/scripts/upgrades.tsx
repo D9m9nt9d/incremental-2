@@ -55,14 +55,16 @@ function atLevel<T>(source: PerLevel<T>, level: number): T {
     : source[level - 1]
 }
 
-function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought, OnRemoved }: {
+type ForLevels = {
   Description?: PerLevel<ReactNode>
   Cost?: PerLevel<Cost>
   Check?: PerLevel<Check>
   CostLabel?: PerLevel<ReactNode>
   OnBought: PerLevel<OnBought>
   OnRemoved: PerLevel<OnRemoved>
-}): UpgradeLevel[] {
+}
+
+function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought, OnRemoved }: ForLevels, offset: number = 0): UpgradeLevel[] {
   const sources = { Description, Cost, Check, CostLabel, OnBought, OnRemoved }
 
   for (const [name, source] of Object.entries(sources)) {
@@ -73,7 +75,10 @@ function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought,
 
   const lvls = []
 
-  for (let i = 1; i <= amount; i++) {
+  const start = 1 + offset
+  const end = amount + offset
+
+  for (let i = start; i <= end; i++) {
     lvls.push({
       OnBought: atLevel(OnBought, i),
       OnRemoved: atLevel(OnRemoved, i),
@@ -89,6 +94,8 @@ function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought,
 
 // Different fonts have different letter heights so basic font -> currency with cursive (for example) -> basic font looks ugly 
 // First levels index is 0 but it sends parameter 1
+
+const r = Math.round
 
 const Upgrades: { [key: string]: UpgradeItem } = {
   '#1': {
@@ -600,8 +607,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: levels(3, {
       Cost: (i) => {
         return {
-          'Money': 600 * i,
-          'Crystals': 750 * i,
+          'Money': 200 * i,
+          'Crystals': 700 * i,
         }
       },
       OnBought: () => () => setGameState('CBPlus', (prev: number) => prev + 1),
@@ -617,8 +624,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: levels(3, {
       Cost: (i) => {
         return {
-          'Money': 750 * i,
-          'Crystals': 950 * i,
+          'Money': Math.round(500 * i ** 1.2),
+          'Crystals': Math.round(950 * i ** 1.15),
         }
       },
       OnBought: () => () => setGameState('CBMinus', (prev: number) => prev - 0.04),
@@ -634,8 +641,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: levels(15, {
       Cost: (i) => {
         return {
-          'Money': 400 * i,
-          'Crystals': 600 * i,
+          'Money': r(300 * i ** 0.8),
+          'Crystals': r(600 * i ** 0.8),
         }
       },
       OnBought: () => () => setGameState('CBCost', (prev: D.Instance) => prev.plus(-5)),
@@ -651,7 +658,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: levels(5, {
       Cost: (i) => {
         return {
-          'Money': 700 * i,
+          'Money': 700 * i ** 0.8,
           'Crystals': 700 * i,
         }
       },
@@ -673,8 +680,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: [level({
       Description: <>Fuel boosts crystals (2x)</>,
       Cost: {
-        'Money': 10,
-        'Crystals': 5,
+        'Money': 2000,
+        'Crystals': 2000,
       },
       OnBought: () => setGameState('CBCrystalsMax', (prev: number) => prev + 1),
       OnRemoved: () => setGameState('CBCrystalsMax', (prev: number) => prev - 1)
@@ -705,6 +712,60 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     LoadPriority: 1,
     Requirements: ["#29"], Unlocks: [],
   },
+
+  '#31': {
+    Label: 'More crystals 2',
+    FallbackDescription: <>Plus 5 levels to {id('#13')}</>,
+    Levels: levels(6, {
+      Cost: (i) => {
+        return {
+          'Money': 1000 * i,
+          'Crystals': 1000 * i,
+        }
+      },
+      OnBought: () => () => {
+        addLvlsToUpg('#13', 5, {
+          Description: (i) => {
+            const step = 1
+            const next = 5 + (i * step)
+            return <>Crystals limit<br />{fromTo(next - step, next)}</>
+          },
+          Cost: (i) => { return { 'Crystals': Math.round(10 * i ** 1.1) } },
+          OnBought: () => () => setGameState('CSMax', (prev: number) => prev + 1),
+          OnRemoved: () => () => setGameState('CSMax', (prev: number) => prev - 1)
+        })
+      },
+      OnRemoved: () => () => {
+        removeLvlsFromUpg('#13', 5)
+      }
+    }),
+    LoadPriority: 5,
+    Requirements: ["#29"], Unlocks: [],
+  },
+
+  '#32': {
+    Label: '',
+    Levels: levels(2, {
+      Description: [
+        <>Plus{cur('Money', '0.4')} base</>,
+        <>Plus{cur('Money', '0.6')} base</>,
+      ],
+      Cost: [
+        { 'Crystals': 4000 },
+        { 'Crystals': 7000 },
+      ],
+      OnBought: [
+        () => addBase('Money', 0.4),
+        () => addBase('Money', 0.6)
+      ],
+      OnRemoved: [
+        () => addBase('Money', 0.4),
+        () => addBase('Money', 0.6)
+      ],
+    }),
+    LoadPriority: 1,
+    Requirements: ['#24'], Unlocks: [],
+  }, // 1 => 2
 }
 
 function fromTo(from: any, to: any) {
@@ -736,6 +797,26 @@ function multUpgLvl(upgId: string, amount: number, level?: number) {
   const upg = Upgrades[upgId]
   if (level) mulCost(upg.Levels[level - 1].Cost, amount)
   else for (const lvl of upg.Levels) mulCost(lvl.Cost, amount)
+  upg.setState?.('refresh')
+}
+
+function addLvlsToUpg(id: string, amount: number, lvlInfo: ForLevels) {
+  const upg = Upgrades[id]
+  const upgLvls = upg.Levels
+  upg.Levels = [
+    ...upg.Levels,
+    ...levels(amount, lvlInfo, upgLvls.length)
+  ]
+  upg.setState?.('refresh')
+}
+
+function removeLvlsFromUpg(id: string, amount: number) {
+  const upg = Upgrades[id]
+  const lm = upg.Levels.length - amount
+  const currentLevel = getLevel(id)
+  const newLevel = currentLevel >= lm ? lm : currentLevel
+  setLevel(id, newLevel)
+  upg.Levels = upg.Levels.slice(0, lm)
   upg.setState?.('refresh')
 }
 

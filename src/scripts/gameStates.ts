@@ -94,7 +94,8 @@ const gameStates = defineGameStates({
     value: 0,
     onChanged(value) {
       setGameState('CBMoneyMulti', 1 + value / 100 * getGameState('CBMoneyMax'))
-      if (getGameState('CBCrystalsMax')) setGameState('CBCrystalsMulti', 1 + value / 100 * getGameState('CBCrystalsMax'))
+      const crystalsMax = getGameState('CBCrystalsMax')
+      setGameState('CBCrystalsMulti', crystalsMax ? (1 + value / 100 * crystalsMax) : 0)
     }
   },
   CBMoneyMax: { value: 4 },

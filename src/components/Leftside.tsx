@@ -125,8 +125,25 @@ export default Leftside
 
 function TestingMode() {
   const [currencyName, setCurrencyName] = useState<CurrencyName>('Money')
-  const [amount, setAmount] = useState<number | string>(0.6)
+  const [amount, setAmount] = useState<number | string>(0.3)
   const [picking, setPicking] = useState(false);
+  const [cc, setCC] = useState(false);
+
+  function onCC() {
+    if (cc) {
+      localStorage.clear();
+      location.reload();
+    } else {
+      setCC(true);
+    }
+  }
+
+  useEffect(() => {
+    if (cc) {
+      const id = setTimeout(() => setCC(false), 2500);
+      return () => clearTimeout(id);
+    }
+  }, [cc])
 
   useEffect(() => {
     if (!picking) return;
@@ -203,11 +220,8 @@ function TestingMode() {
       </button>
       <button
         className="cursor-pointer bg-gray-300 px-2 py-1"
-        onClick={() => {
-          localStorage.clear()
-          location.reload()
-        }}>
-        Clear local storage
+        onClick={onCC}>
+        {cc ? 'Are you sure?' : 'Clear local storage'}
       </button>
     </div>
   )
