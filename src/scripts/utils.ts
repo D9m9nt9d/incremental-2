@@ -39,3 +39,11 @@ window.addEventListener('scroll', () => {
 export function setConfettiContainer(container: any) {
   confettiContainer = container
 }
+
+export function scrollTo(name: string) {
+  document.getElementById(name)?.scrollIntoView({
+    behavior: 'smooth',
+    block: 'center',
+    inline: 'center',
+  })
+}

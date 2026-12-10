@@ -4,7 +4,7 @@ import Row from "./Row.tsx"
 import Bar from "./Bar.tsx"
 
 import { getGameState, setGameState, useGameState } from "../scripts/gameStates.ts"
-import { removeFromArray } from "../scripts/utils.ts"
+import { removeFromArray, scrollTo } from "../scripts/utils.ts"
 import { addCurrencyCustom, Currencies, formatCurrency } from "../scripts/currencies.ts"
 
 import crystalsIcon from '/src/assets/images/crystal.svg'
@@ -12,6 +12,7 @@ import crystalsCave from '/src/assets/images/crystalcave.webp'
 
 import { Decimal as D } from "decimal.js"
 import { notify } from "./Notify.tsx"
+import { useEffect } from "react"
 
 function MoneyBoostingMachine() {
   const percentage = useGameState('BMBpercents')
@@ -84,6 +85,7 @@ function CrystalBurner() {
   const cost: D.Instance = useGameState('CBCost')
 
   function onClick() {
+    if (percentage > 99) return
     if (Currencies.Crystals.Value.lessThan(100)) {
       notify('Not enough Crystals');
       return;
@@ -121,6 +123,12 @@ function Basic() {
   const hasBoostMachine = useGameState('HasMBM')
   const hasCrystalMine = useGameState('HasCM')
   const hasCrystalBurner = useGameState('HasCB')
+
+  useEffect(() => {
+    if (sessionStorage.getItem("visited")) return;
+    sessionStorage.setItem("visited", "true");
+    scrollTo('#1')
+  }, [])
 
   return (
     <div className="
@@ -181,19 +189,23 @@ function Basic() {
       </Row>
       <Row className="mt-15">
         <Upgrade className="mt-2" id='#32' />
-        <Upgrade className="ml-15" id='#25' />
-        <Upgrade className="ml-10" id='#26' />
+        <Upgrade className="ml-12" id='#25' />
+        <Upgrade className="ml-8" id='#26' />
       </Row>
       <Row className="mt-15">
-        <Upgrade className="ml-40" id='#27' />
-        <Upgrade className="ml-10" id='#28' />
+        <Upgrade className="mt-2" id='#33' />
+        <Upgrade className="ml-12" id='#27' />
+        <Upgrade className="ml-8" id='#28' />
       </Row>
       <Row className="mt-15">
-        <Upgrade className="ml-50" id='#29' />
-        <Upgrade className="ml-10" id='#30' />
+        <Upgrade className="mt-2" id='#34' />
+        <Upgrade className="ml-12" id='#29' />
+        <Upgrade className="ml-8" id='#30' />
       </Row>
       <Row className="mt-15">
-        <Upgrade className="mr-10" id='#31' />
+        <Upgrade className="mt-2 mr-20" id='#2-XP' />
+        <Upgrade className="mt-2 mr-20" id='#35' />
+        <Upgrade className="mr-4 mr-20" id='#31' />
       </Row>
     </div>
   )

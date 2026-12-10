@@ -1,26 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Currencies, formatCurrency, setCurrency, type CurrencyName } from '../scripts/currencies.ts';
-import Currency from './Currency.tsx';
 import Decimal from 'decimal.js';
-import arrowUp from '/src/assets/images/arrow-up.svg'
+import { useEffect, useState } from 'react';
+import { Currencies, setCurrency, type CurrencyName } from '../scripts/currencies.ts';
 import { setLevel } from '../scripts/upgrades.tsx';
+import CurrencyRow from './CurrencyRow.tsx';
 
-function CurrencyRow(
-  { name, stateName }: { name: CurrencyName, stateName: string },
-) {
-  const [state, setState] = useState(formatCurrency(Currencies[name].Value))
-
-  const currency = Currencies[name]
-  currency.states[name + stateName] = setState
-
-  return (
-    <Currency
-      id={name}
-      text={state}
-      size={5.5}
-    />
-  );
-}
+import arrowUp from '/src/assets/images/arrow-up.svg'
 
 function CurrencyList(
   { name, currencies }: { name: string, currencies: CurrencyName[] }
@@ -71,9 +55,10 @@ function CurrencyList(
         <div className="overflow-hidden">
           {mounted && currencies.map(currencyName => (
             <CurrencyRow
+              key={currencyName}
               name={currencyName}
               stateName={'left'}
-              key={currencyName}
+              size={5.5}
             />
           ))}
         </div>

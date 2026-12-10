@@ -1,13 +1,14 @@
 import { Decimal as D } from "decimal.js"
 import type { ReactNode } from "react"
 
-import { addBase, addCurrency, addMulti, Currencies, setCurrency, type CurrencyName } from "./currencies.ts"
+import { addBase, addCurrency, addMulti, changeMulti, Currencies, deleteMulti, setCurrency, type CurrencyName } from "./currencies.ts"
 import { deletePin, pinIfNotPinned } from "./scrollables.ts"
 import { setGameState } from "./gameStates.ts"
 
 import Currency from "../components/Currency.tsx"
 import Row from "../components/Row.tsx"
 import Id from "../components/Id.tsx"
+import CurrencyRow from "../components/CurrencyRow.tsx"
 
 type Cost = Partial<Record<CurrencyName, D.Value>>
 type Check = () => true | string
@@ -582,8 +583,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Crystal burner',
     Levels: [level({
       Description: <>{cur('Crystals', 'Crystals')}{s(' burner machine')}
-        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}
-        {s('(Prices will be balanced later)', 'text-xs opacity-60')}</>,
+        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}</>,
       Cost: {
         'Money': 250,
         'Crystals': 1000,
@@ -744,7 +744,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   },
 
   '#32': {
-    Label: '',
+    Label: 'Money',
     Levels: levels(2, {
       Description: [
         <>Plus{cur('Money', '0.4')} base</>,
@@ -766,6 +766,119 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     LoadPriority: 1,
     Requirements: ['#24'], Unlocks: [],
   }, // 1 => 2
+
+  '#33': {
+    Label: 'Crystals',
+    Levels: [level({
+      Description: <>Plus{cur('Crystals', '20')} base</>,
+      Cost: { 'Crystals': 10000, Money: 5000 },
+      OnBought: () => addBase('Crystals', 20),
+      OnRemoved: () => addBase('Crystals', 20),
+    })],
+    LoadPriority: 1,
+    Requirements: ['#32'], Unlocks: [],
+  }, // 20 => 40
+
+  '#34': {
+    Label: 'MONEY',
+    Levels: [level({
+      Description: <>Plus{cur('Money', '3')} base</>,
+      Cost: { 'Crystals': 50000, Money: 10000 },
+      OnBought: () => addBase('Money', 3),
+      OnRemoved: () => addBase('Money', 3),
+    })],
+    LoadPriority: 1,
+    Requirements: ['#33'], Unlocks: [],
+  }, // 2 => 5
+
+  '#2-XP': {
+    Label: 'XP gathering 2',
+    Levels: [level({
+      Description: <>Plus {cur('XP', '0.00001')} per second.<br />This is gonna be useful later.</>,
+      Cost: {
+        'Money': 20_000,
+        'Crystals': 100_000,
+      },
+      OnBought() {
+        addBase('XP', 0.00001)
+      },
+      OnRemoved() {
+        addBase('XP', -0.00001)
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: ['#34'], Unlocks: [],
+  },
+
+  '#35': {
+    Label: 'Some upgrade',
+    FallbackDescription: <>Boost{cur('Money', 'Money')}{s(' gain')}{s(' based')} on current{cur('Crystals', 'Crystals')}</>,
+    Levels: [level({
+      Cost: {
+        'Money': 20_000,
+        'Crystals': 100_000,
+      },
+      OnBought() {
+        function getMultiplier(value: D): number {
+          if (value.lte(0) || value.isNaN()) return 0;
+          // 0..100k: linear 1 -> 2
+          if (value.lt(100_000)) return 1 + value.div(100_000).toNumber();
+          // 100k+: log scale, 1e5 -> 2, 1e6 -> 3, 1e7 -> 4
+          return D.log10(value).toNumber() - 3;
+        }
+
+        const upg = Upgrades['#35']
+        const lvl = upg.Levels[0]
+
+        function update() {
+          const boost = getMultiplier(Currencies.Crystals.Value)
+          lvl.Description = <><CurrencyRow name="Crystals" stateName="crymon" /> crystals boost: {cur('Money', boost.toFixed(2) + 'x')}</>
+          changeMulti('Money', 'crymon', boost)
+          upg.setState?.('refresh')
+        }
+
+        update()
+        this.other = setInterval(update, 5000);
+      },
+      OnRemoved() {
+        clearInterval(this.other);
+        deleteMulti('Money', 'crymon')
+        const upg = Upgrades['#35']
+        upg.Levels[0].Description = null
+        upg.setState?.('refresh')
+      },
+    })],
+    LoadPriority: 1,
+    Requirements: ['#34'], Unlocks: [],
+  },
+
+  '#36': {
+    Label: 'Mega efficient',
+    FallbackDescription: <>Plus 2 level to {id('#26')}</>,
+    Levels: [level({
+      Cost: { 
+        'Money': 35_000,
+        'Crystals': 125_000,
+      },
+      OnBought() {
+        addLvlsToUpg('#26', 2, {
+          Cost: (i) => {
+            return {
+              'Money': Math.round(50_000 ** i),
+              'Crystals': Math.round(200_000 ** i),
+            }
+          },
+          OnBought: () => () => setGameState('CBMinus', (prev: number) => prev - 0.035),
+          OnRemoved: () => () => setGameState('CBMinus', (prev: number) => prev + 0.035),
+        })
+      },
+      OnRemoved() {
+        removeLvlsFromUpg('#26', 2)
+      }
+    })],
+    LoadPriority: 5,
+    Requirements: ["#35"], Unlocks: [],
+  },
 }
 
 function fromTo(from: any, to: any) {

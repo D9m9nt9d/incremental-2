@@ -47,9 +47,8 @@ function Upgrade({ id, className, style }: {
       const currency = key as CurrencyName
       const needed = lvlInfo.Cost[currency]!
       cost.push(
-        <Fragment key={currency}>
-          <Currency id={currency} text={formatCurrency(needed) + (currency !== lastKey ? divider : '')} />
-        </Fragment>
+        <Currency key={currency} id={currency} 
+          text={formatCurrency(needed) + (currency !== lastKey ? divider : '')} />
       )
       particleColors.push(Currencies[currency].ParticleColor)
     }

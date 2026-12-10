@@ -1,16 +1,9 @@
 import { useState } from "react";
 import { useGameState } from "../scripts/gameStates";
 import { scrollables, setPin, type Pinned, type ScrollableName } from "../scripts/scrollables";
+import { scrollTo } from "../scripts/utils";
 
 import pinIcon from '/src/assets/images/pin.svg'
-
-function scrollTo(name: ScrollableName) {
-  document.getElementById(name)?.scrollIntoView({
-    behavior: 'smooth',
-    block: 'center',
-    inline: 'center',
-  })
-}
 
 function Scrollables({ pinned, editing }: {
   pinned: Pinned
