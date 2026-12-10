@@ -106,7 +106,7 @@ const gameStates = defineGameStates({
   CBCrystalsMax: { value: 0 },
   CBCrystalsMulti: {
     value: 0,
-    onChanged(value) { changeMulti('Crystals', 'CrystalBurner', value) }
+    onChanged(value) { changeMulti('Crystals', 'CrystalBurner', value || 1) }
   },
   CBMinus: { value: 0.2 },
   CBPlus: { value: 3 },

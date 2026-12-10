@@ -34,7 +34,7 @@ function CurrencyList(
   return (
     <div>
       <button
-        className="flex items-center gap-2 font-bold text-white 
+        className="min-w-29 flex justify-between items-center gap-2 font-bold text-white
           bg-zinc-800 rounded-sm px-2 py-1 mb-0.2 cursor-pointer hover:bg-zinc-700 duration-150"
         onClick={toggle} aria-expanded={!hideRows}
       >
@@ -59,6 +59,7 @@ function CurrencyList(
               name={currencyName}
               stateName={'left'}
               size={5.5}
+              showPer
             />
           ))}
         </div>
@@ -92,7 +93,7 @@ function Leftside() {
   }
 
   return (
-    <div className="w-50 fixed left-1 top-1 z-5 rounded-md bg-zinc-100 p-1"
+    <div className="w-46 fixed left-1 top-1 z-5 rounded-md bg-zinc-100 p-1 flex flex-col gap-1"
       onContextMenu={(e) => {
         e.preventDefault();
         setTestingMode(t => !t);

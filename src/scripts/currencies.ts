@@ -34,7 +34,7 @@ const Currencies = {
     'text-purple-600 font-medium font-[Jost]'
   ),
   XP: createCurrency('XP',
-    'Basic', xpIcon, "#3584c5",
+    'Secondary', xpIcon, "#3584c5",
     'text-sky-700 font-medium font-[Tektur]'
   ),
 } satisfies Record<string, CurrencyItem>;
@@ -65,14 +65,18 @@ function setCurrency(name: CurrencyName, value: Decimal.Instance) {
   localStorage.setItem(name, value.toString())
 };
 
-function addCurrency(name: CurrencyName) {
+function getPer(name: CurrencyName) {
   const currency = Currencies[name];
   let amount = currency.Per;
   const activeMultis = currency.ActiveMultis;
   for (const key in activeMultis) {
     amount = amount.times(activeMultis[key]);
   };
-  setCurrency(name, currency.Value.plus(amount));
+  return amount;
+}
+
+function addCurrency(name: CurrencyName) {
+  setCurrency(name, Currencies[name].Value.plus(getPer(name)));
 }
 
 type OptionalDecimal = Decimal.Instance | null
@@ -151,7 +155,7 @@ function formatCurrency(value: Decimal.Value, places = 2): string {
 // }, 3000);
 
 export {
-  Currencies, setCurrency, addCurrency, addCurrencyCustom,
+  Currencies, setCurrency, addCurrency, addCurrencyCustom, getPer,
   addBase, addMulti, changeMulti, deleteMulti,
   formatCurrency,
   type CurrencyName
