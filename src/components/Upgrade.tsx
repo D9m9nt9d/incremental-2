@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { useState } from 'react'
 import { confetti } from "@tsparticles/confetti";
 import { type UpgradeState, buyUpgrade, getLevel, Upgrades } from '../scripts/upgrades.tsx'
 import { Currencies, formatCurrency, type CurrencyName } from '../scripts/currencies'
@@ -7,7 +7,7 @@ import { random, setConfettiContainer } from '../scripts/utils.ts';
 import { notify } from './Notify.tsx';
 
 function Upgrade({ id, className, style }: {
-  id: string, className?: string, style?: ''
+  id: string, className?: string, style?: 's'
 }) {
   if (!Upgrades[id]) {
     console.warn('Invalid upgrade id - ' + id)
@@ -96,20 +96,30 @@ function Upgrade({ id, className, style }: {
     doParticles(e, Math.min(random(3, 6) + i * 35, 250))
   }
 
+  let prim, seco = null
+
   if (!style) {
-    return (
-      <div id={id} className={'w-[260px] h-fit rounded-md bg-gray-200 border-3 border-gray-300 ' + (className ? className : '')}>
+    prim = 'bg-gray-200 border-3 border-gray-300 rounded-md'
+    seco = 'bg-gray-300/50 scrollbar-thumb-gray-200 hover:scrollbar-thumb-gray-300'
+  } else if (style === 's') {
+    prim = 'bg-zinc-100 text-zinc-800 border-3 border-zinc-300 rounded-md'
+    seco = 'bg-zinc-200/50 scrollbar-thumb-zinc-200 hover:scrollbar-thumb-zinc-300'
+  } else {
+    console.warn('Invalid upgrade style - ' + style)
+  }
+
+  return (
+      <div id={id} className={`w-[260px] h-fit ${prim} ${(className ? className : '')}`}>
         <div className='py-1 px-2 flex flex-row justify-between'>
           <div className=''>{id}</div>
           <div className='p'>{upgInfo.Label}</div>
         </div>
-        <div className='text-center h-[78px] bg-gray-300/50
+        <div className={`text-center h-[78px] ${seco}
         overflow-y-auto scrollbar-thin scrollbar-gutter-both scrollbar-track-transparent
         transition-all transition-discrete duration-200 ease-in-out
-        scrollbar-thumb-gray-200 hover:scrollbar-thumb-gray-300
         flex content-center-safe justify-center-safe
         flex-row flex-wrap whitespace-pre-wrap
-        '>
+        `}>
           {lvlInfo.Description || upgInfo.FallbackDescription}
         </div>
         <div className={'py-1 px-2 flex flex-row justify-between select-none ' + (Maxed ? '' : 'cursor-pointer')}
@@ -119,11 +129,6 @@ function Upgrade({ id, className, style }: {
         </div>
       </div>
     )
-  } else if (style === '') {
-
-  } else {
-    console.warn('Invalid upgrade style - ' + style)
-  }
 }
 
 export default Upgrade

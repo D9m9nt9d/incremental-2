@@ -1,12 +1,17 @@
 import { useLayoutEffect, useRef } from "react"
 import { Upgrades } from "../scripts/upgrades.tsx"
+import { useGameState } from "../scripts/gameStates.ts"
 import Basic from "./Basic.tsx"
+import Secondary from "./Secondary.tsx"
+
 
 function Middle() {
-  return (
-    <div className="flex flex-column relative">
-      <Basic />
+  const HasSecondaryBoard = useGameState('HasSecondaryBoard')
 
+  return (
+    <div className="flex flex-row relative">
+      <Basic />
+      {HasSecondaryBoard && <Secondary />}
       <Paths />
     </div>
   )

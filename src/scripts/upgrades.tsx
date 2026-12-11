@@ -368,17 +368,17 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#1-XP': {
     Label: 'XP gathering',
     Levels: [level({
-      Description: <>Start generating{cur('XP', '0.00001')} per second. This will come in handy later.</>,
+      Description: <>Start generating{cur('XP', '1')} per second. This will come in handy later.</>,
       Cost: {
-        'Money': Math.round(10),
-        'Crystals': Math.round(10),
+        'Money': 10,
+        'Crystals': 10,
       },
       OnBought() {
-        addBase('XP', 0.00001)
+        addBase('XP', 1)
         this.other = setInterval(() => addCurrency('XP'), 1000);
       },
       OnRemoved() {
-        addBase('XP', -0.00001)
+        addBase('XP', -1)
         clearInterval(this.other)
       }
     })],
@@ -794,16 +794,16 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#2-XP': {
     Label: 'XP gathering 2',
     Levels: [level({
-      Description: <>Plus {cur('XP', '0.00001')} per second.<br />This is gonna be useful later.</>,
+      Description: <>Plus {cur('XP', '1')} per second.</>,
       Cost: {
         'Money': 20_000,
         'Crystals': 100_000,
       },
       OnBought() {
-        addBase('XP', 0.00001)
+        addBase('XP', 1)
       },
       OnRemoved() {
-        addBase('XP', -0.00001)
+        addBase('XP', -1)
       }
     })],
     LoadPriority: 1,
@@ -838,7 +838,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         }
 
         update()
-        this.other = setInterval(update, 5000);
+        this.other = setInterval(update, 2000);
       },
       OnRemoved() {
         clearInterval(this.other);
@@ -856,7 +856,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Mega efficient',
     FallbackDescription: <>Plus 2 level to {id('#26')}</>,
     Levels: [level({
-      Cost: { 
+      Cost: {
         'Money': 35_000,
         'Crystals': 125_000,
       },
@@ -864,21 +864,116 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         addLvlsToUpg('#26', 2, {
           Cost: (i) => {
             return {
-              'Money': Math.round(50_000 ** i),
-              'Crystals': Math.round(200_000 ** i),
+              'Money': Math.round(1_000 ** i),
+              'Crystals': Math.round(1_500 ** i),
             }
           },
           OnBought: () => () => setGameState('CBMinus', (prev: number) => prev - 0.035),
           OnRemoved: () => () => setGameState('CBMinus', (prev: number) => prev + 0.035),
-        })
+        }, 0)
       },
       OnRemoved() {
         removeLvlsFromUpg('#26', 2)
       }
     })],
     LoadPriority: 5,
-    Requirements: ["#35"], Unlocks: [],
+    Requirements: ["#35", "#31"], Unlocks: [],
   },
+
+  '#37': PlusCurUpg("#35", 1),
+  '#38': PlusCurUpg("#37", 2),
+  '#39': PlusCurUpg("#38", 3),
+  '#40': PlusCurUpg("#39", 4),
+  '#41': PlusCurUpg("#40", 5),
+  '#42': PlusCurUpg("#41", 6),
+  '#43': PlusCurUpg("#42", 7),
+  '#44': PlusCurUpg("#43", 8),
+  '#45': PlusCurUpg("#44", 9),
+  '#46': PlusCurUpg("#45", 10),
+  '#47': PlusCurUpg("#46", 11),
+  '#48': PlusCurUpg("#47", 12),
+
+  '#49': {
+    Label: 'Additional board',
+    FallbackDescription: <>Unlock secondary board {s('(scroll right)', 'text-sm opacity-80')}</>,
+    Levels: [level({
+      Cost: {
+        'Crystals': 500_000,
+      },
+      OnBought: () => setGameState('HasSecondaryBoard', true),
+      OnRemoved: () => setGameState('HasSecondaryBoard', false),
+    })],
+    LoadPriority: 10,
+    Requirements: ["#48"], Unlocks: [],
+  },
+
+  // Secondary board
+
+  '#3-XP': {
+    Label: 'Unlocks levels',
+    Levels: [level({
+      Description: <>You can buy levels with XP to get permanent boosts.</>,
+      Cost: {
+        'XP': 300
+      },
+      OnBought() {
+
+      },
+      OnRemoved() {
+
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+
+  '#4-XP': {
+    Label: 'Unlocks item shop',
+    Levels: [level({
+      Description: <>Item shop contains items that you can buy with different currencies to get permanent boosts.</>,
+      Cost: {
+        'XP': 300
+      },
+      OnBought() {
+        addBase('XP', 0.00001)
+      },
+      OnRemoved() {
+        addBase('XP', -0.00001)
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+
+  '#5-XP': {
+    Label: 'XP gathering 3',
+    Levels: [level({
+      Description: <>Plus {cur('XP', '1')} per second.</>,
+      Cost: {
+        'XP': 300
+      },
+      OnBought: () => addBase('XP', 1),
+      OnRemoved: () => addBase('XP', -1)
+    })],
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+}
+
+function PlusCurUpg(req: string, amount: number) {
+  return {
+    Label: '$',
+    FallbackDescription: <>Plus{cur('Money', String(amount))} base</>,
+    Levels: [level({
+      Cost: {
+        'Money': 500 * 2 ** amount
+      },
+      OnBought: () => addBase('Money', amount),
+      OnRemoved: () => addBase('Money', amount),
+    })],
+    LoadPriority: 1,
+    Requirements: [req], Unlocks: []
+  }
 }
 
 function fromTo(from: any, to: any) {
@@ -913,12 +1008,12 @@ function multUpgLvl(upgId: string, amount: number, level?: number) {
   upg.setState?.('refresh')
 }
 
-function addLvlsToUpg(id: string, amount: number, lvlInfo: ForLevels) {
+function addLvlsToUpg(id: string, amount: number, lvlInfo: ForLevels, offset?: number) {
   const upg = Upgrades[id]
   const upgLvls = upg.Levels
   upg.Levels = [
     ...upg.Levels,
-    ...levels(amount, lvlInfo, upgLvls.length)
+    ...levels(amount, lvlInfo, offset ?? upgLvls.length)
   ]
   upg.setState?.('refresh')
 }

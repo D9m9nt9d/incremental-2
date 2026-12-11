@@ -26,7 +26,7 @@ function MoneyBoostingMachine() {
     <div id="MoneyBooster" className="w-72 flex flex-col gap-3 p-4 border-3
     border-gray-300 bg-gray-200 font-medium">
       <div className="flex items-end justify-between">
-        <span>Money boost:</span>
+        <span className="text-xl">Money boost:</span>
         <span className="text-2xl tabular-nums">
           {multiplier.toFixed(2)}x
         </span>
@@ -133,7 +133,7 @@ function Basic() {
   return (
     <div className="
       flex flex-col flex-wrap items-center
-      w-500 px-55 my-6 z-2
+      px-55 py-6 z-2
       font-[montserrat]
       ">
       <Upgrade id='#1' />
@@ -203,10 +203,26 @@ function Basic() {
         <Upgrade className="ml-8" id='#30' />
       </Row>
       <Row className="mt-15">
-        <Upgrade className="mt-2 mr-20" id='#2-XP' />
+        <Upgrade className="mt-4 mr-20" id='#2-XP' />
         <Upgrade className="mt-2 mr-20" id='#35' />
-        <Upgrade className="mr-4 mr-20" id='#31' />
+        <Upgrade className="mr-20" id='#31' />
       </Row>
+      <Row className="mt-15">
+        <Upgrade className="ml-63" id='#37' />
+        <Upgrade className="ml-17" id='#36' />
+      </Row>
+      <Upgrade className="mt-10 ml-50" id='#38' />
+      <Upgrade className="mt-10 mr-50" id='#39' />
+      <Upgrade className="mt-10 ml-50" id='#40' />
+      <Upgrade className="mt-10 mr-50" id='#41' />
+      <Upgrade className="mt-10 ml-50" id='#42' />
+      <Upgrade className="mt-10 mr-50" id='#43' />
+      <Upgrade className="mt-10 ml-50" id='#44' />
+      <Upgrade className="mt-10 mr-50" id='#45' />
+      <Upgrade className="mt-10 ml-50" id='#46' />
+      <Upgrade className="mt-10 mr-50" id='#47' />
+      <Upgrade className="mt-10 ml-50" id='#48' />
+      <Upgrade className="mt-15" id='#49' />
     </div>
   )
 }

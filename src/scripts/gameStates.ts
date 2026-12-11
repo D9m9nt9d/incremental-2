@@ -112,6 +112,9 @@ const gameStates = defineGameStates({
   CBPlus: { value: 3 },
   CBCost: { value: D(100) },
 
+  HasSecondaryBoard: { value: false },
+  HasItemShop: { value: false },
+  HasLevels: { value: false },
 })
 
 function useGameState(name: GameStateName) {
