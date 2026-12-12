@@ -1,4 +1,4 @@
-import { getGameState, setGameState } from "./gameStates";
+import { getGameState, setGameState } from "./gameStates.tsx";
 
 type ScrollableName = keyof typeof scrollables;
 type ScrollableItem = {

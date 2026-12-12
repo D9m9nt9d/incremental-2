@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 import { addBase, addCurrency, addMulti, changeMulti, Currencies, deleteMulti, setCurrency, type CurrencyName } from "./currencies.ts"
 import { deletePin, pinIfNotPinned } from "./scrollables.ts"
-import { setGameState } from "./gameStates.ts"
+import { setGameState } from "./gameStates.tsx"
 
 import Currency from "../components/Currency.tsx"
 import Row from "../components/Row.tsx"
@@ -913,15 +913,9 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Unlocks levels',
     Levels: [level({
       Description: <>You can buy levels with XP to get permanent boosts.</>,
-      Cost: {
-        'XP': 300
-      },
-      OnBought() {
-
-      },
-      OnRemoved() {
-
-      }
+      Cost: { 'XP': 300 },
+      OnBought: () => setGameState('HasLevels', true),
+      OnRemoved: () => setGameState('HasLevels', false),
     })],
     LoadPriority: 1,
     Requirements: [], Unlocks: [],
@@ -931,15 +925,9 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Label: 'Unlocks item shop',
     Levels: [level({
       Description: <>Item shop contains items that you can buy with different currencies to get permanent boosts.</>,
-      Cost: {
-        'XP': 300
-      },
-      OnBought() {
-        addBase('XP', 0.00001)
-      },
-      OnRemoved() {
-        addBase('XP', -0.00001)
-      }
+      Cost: { 'XP': 300 },
+      OnBought: () => setGameState('HasItemShop', true),
+      OnRemoved: () => setGameState('HasItemShop', false),
     })],
     LoadPriority: 1,
     Requirements: [], Unlocks: [],

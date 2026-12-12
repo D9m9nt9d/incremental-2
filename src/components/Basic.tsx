@@ -3,8 +3,8 @@ import Upgrade from "./Upgrade.tsx"
 import Row from "./Row.tsx"
 import Bar from "./Bar.tsx"
 
-import { getGameState, setGameState, useGameState } from "../scripts/gameStates.ts"
 import { removeFromArray, scrollTo } from "../scripts/utils.ts"
+import { getGameState, setGameState, useGameState } from "../scripts/gameStates.tsx"
 import { addCurrencyCustom, Currencies, formatCurrency } from "../scripts/currencies.ts"
 
 import crystalsIcon from '/src/assets/images/crystal.svg'
@@ -37,7 +37,7 @@ function MoneyBoostingMachine() {
       <button
         onClick={onClick}
         className="select-none border-3 border-gray-400 bg-gray-200 py-2 font-semibold
-        hover:bg-gray-300 active:translate-y-[1px] active:shadow-none">
+        hover:bg-gray-300 active:translate-y-[1px]">
         Click to boost
       </button>
     </div>
@@ -112,7 +112,7 @@ function CrystalBurner() {
         onClick={onClick}
         className="mt-3 flex flex-row place-content-center select-none
         border-3 border-gray-400 bg-gray-200 py-2 
-        hover:bg-gray-300 active:translate-y-[1px] active:shadow-none">
+        hover:bg-gray-300 active:translate-y-[1px]">
         Burn <Currency id='Crystals' text={formatCurrency(cost)} />
       </button>
     </div>

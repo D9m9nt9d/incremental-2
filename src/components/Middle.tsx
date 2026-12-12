@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from "react"
 import { Upgrades } from "../scripts/upgrades.tsx"
-import { useGameState } from "../scripts/gameStates.ts"
+import { useGameState } from "../scripts/gameStates.tsx"
 import Basic from "./Basic.tsx"
 import Secondary from "./Secondary.tsx"
 

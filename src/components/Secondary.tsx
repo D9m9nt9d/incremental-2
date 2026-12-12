@@ -1,11 +1,56 @@
-import { useGameState } from "../scripts/gameStates"
+import { levels, setGameState, useGameState } from "../scripts/gameStates"
+import { Currencies } from "../scripts/currencies"
+import { scrollTo } from "../scripts/utils"
 import Upgrade from "./Upgrade"
 import Row from "./Row"
-import { scrollTo } from "../scripts/utils"
+import Currency from "./Currency"
+import { notify } from "./Notify"
 
 function Levels() {
-  return (<div>
+  const level = useGameState('level')
 
+  const step = 100
+  const levelsPerStep = 10
+
+  const cost = Math.ceil((level+1)/levelsPerStep)*step
+
+  function onClick() {
+    if (Currencies.XP.Value.lt(cost)) {
+      notify('Not enough XP')
+      return
+    }
+    setGameState('level', (prev: number) => prev + 1)
+  }
+
+  return (<div className="p-3 bg-zinc-100 border-3 border-zinc-300">
+    <div className="flex flex-col gap-2">
+      <Row className="w-full justify-between items-baseline
+        bg-gray-200 py-1 px-3">
+        <p className="text-xl">Current level:</p>
+        <p className="text-2xl mr-1 tabular-nums">{level}</p>
+      </Row>
+      <button className="w-full flex flex-row gap-1 justify-center select-none
+        border-3 border-gray-400 bg-gray-200 py-2 px-4 font-semibold
+        hover:bg-gray-300 active:translate-y-px"
+        onClick={onClick} 
+      >Level up for<Currency id="XP" text={cost.toFixed()} />
+      </button>
+    </div>
+
+    <div className="bg-gray-200 w-70 mt-2">
+      <p className="text-lg text-center">Milestones</p>
+      <div className="h-30 overflow-y-auto scrollbar-thin scrollbar-gutter-both flex flex-col
+        scrollbar-track-transparent scrollbar-thumb-zinc-300/50 hover:scrollbar-thumb-zinc-300
+      ">
+        {levels.map(lvl => {
+          return (
+            <span key={lvl.lvl} className={"whitespace-pre tabular-nums " + (level < lvl.lvl ? 'opacity-50' : '')}>
+              {lvl.component}
+            </span>
+          )
+        })}
+      </div>
+    </div>
   </div>)
 }
 

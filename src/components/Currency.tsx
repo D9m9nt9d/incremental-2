@@ -11,7 +11,7 @@ function Currency({ id, text, size, className }:
   const imgSize = size * 4
 
   return (
-    <div className={'flex flex-row items-center whitespace-pre-wrap w-max h-max ' + (className ?? '')}>
+    <div className={'flex flex-row items-center whitespace-pre-wrap inline-flex align-bottom w-max h-max ' + (className ?? '')}>
       {currency.Icon
         ? <img draggable='false' style={{ height: `${imgSize}px` }} src={currency.Icon} alt={alt} />
         : alt}
