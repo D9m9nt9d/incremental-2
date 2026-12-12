@@ -1,13 +1,13 @@
 import { useState, type ReactNode } from "react"
-import { addMulti, changeMulti } from "./currencies"
+import { addBase, addMulti, changeMulti } from "./currencies"
 import { random, randomFloat } from "./utils"
 import { Decimal as D } from "decimal.js"
 import Currency from "../components/Currency"
 
 // Game states
-// Why not default useStates: i don't like how you have to use them inside elements, this will be easier to use
+// Why not default useStates: i don't like how you have to use them inside components, this will be easier to use
 
-// useGameState = react elements
+// useGameState = react components
 // getGameState = scripts
 // setGameState = both
 
@@ -23,6 +23,44 @@ type GameStateItem = {
 
 function defineGameStates<K extends string>(states: Record<K, GameStateItem>) {
   return states
+}
+
+// State functions
+
+function useGameState(name: GameStateName) {
+  const [state, setState] = useState(getGameState(name))
+  gameStates[name].setState = setState
+  return state
+}
+
+function setGameState(key: GameStateName, value: Updater<any>) {
+  const state = gameStates[key]
+  const next = typeof value === 'function' ? value(state.value) : value
+  state.value = next
+  state.setState?.(() => next)
+  state.onChanged?.(next)
+
+  if (state.save) localStorage.setItem(SAVE_PREFIX + key, JSON.stringify(next))
+}
+
+function getGameState(key: GameStateName) {
+  return gameStates[key].value
+}
+
+function loadSavedGameStates() {
+  for (const key of Object.keys(gameStates) as GameStateName[]) {
+    const state: GameStateItem = gameStates[key]
+    if (!state.save) continue
+
+    const raw = localStorage.getItem(SAVE_PREFIX + key)
+    if (raw === null) continue
+
+    try {
+      setGameState(key, JSON.parse(raw))
+    } catch (e) {
+      console.warn(`Failed to load game state "${key}"`, e)
+    }
+  }
 }
 
 // The states
@@ -119,9 +157,9 @@ const gameStates = defineGameStates({
 
   HasSecondaryBoard: { value: false },
   HasItemShop: { value: false },
-  HasLevels: { value: false },
-  level: {
-    save: false,
+  HasXPLevels: { value: false },
+  XPLevel: {
+    save: true,
     value: 0,
     other: 0,
     onChanged(value) {
@@ -137,88 +175,60 @@ const gameStates = defineGameStates({
   },
 })
 
-// State functions
-
-function useGameState(name: GameStateName) {
-  const [state, setState] = useState(getGameState(name))
-  gameStates[name].setState = setState
-  return state
-}
-
-function setGameState(key: GameStateName, value: Updater<any>) {
-  const state = gameStates[key]
-  const next = typeof value === 'function' ? value(state.value) : value
-  state.value = next
-  state.setState?.(() => next)
-  state.onChanged?.(next)
-  
-  if (state.save) localStorage.setItem(SAVE_PREFIX + key, JSON.stringify(next))
-}
-
-function getGameState(key: GameStateName) {
-  return gameStates[key].value
-}
-
-function loadSavedGameStates() {
-  for (const key of Object.keys(gameStates) as GameStateName[]) {
-    const state: GameStateItem = gameStates[key]
-    if (!state.save) continue
-
-    const raw = localStorage.getItem(SAVE_PREFIX + key)
-    if (raw === null) continue
-
-    try {
-      setGameState(key, JSON.parse(raw))
-    } catch (e) {
-      console.warn(`Failed to load game state "${key}"`, e)
-    }
-  }
-}
-
 // Other
 
 const SAVE_PREFIX = 'gameState:'
 
 type lvl = {
-  lvl: number, 
-  onAdded: () => void, 
-  onRemoved: () => void, 
+  lvl: number,
+  onAdded: () => void,
+  onRemoved: () => void,
   component: ReactNode
- }
+}
 
 const levels: lvl[] = [
   {
     lvl: 1,
-    onAdded: () => addMulti('XP', 2),
-    onRemoved: () => addMulti('XP', 1 / 2),
-    component: <>Level 1 -&#8201;<Currency id='XP' text="2x" /> gain</>,
+    onAdded: () => addBase('XP', 1),
+    onRemoved: () => addBase('XP', -1),
+    component: <> Plus <Currency id='XP' text="1" /> base</>,
   }, {
     lvl: 2,
-    onAdded: () => addMulti('XP', 2),
-    onRemoved: () => addMulti('XP', 1 / 2),
-    component: <>Level 2 -&#8201;<Currency id='XP' text="2x" /> gain</>,
+    onAdded: () => addMulti('Money', 1.05),
+    onRemoved: () => addMulti('Money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Money' text="1.05x" /> gain</>,
   }, {
     lvl: 3,
-    onAdded: () => addMulti('XP', 2),
-    onRemoved: () => addMulti('XP', 1 / 2),
-    component: <>Level 3 -&#8201;<Currency id='XP' text="2x" /> gain</>,
+    onAdded: () => addMulti('Crystals', 1.05),
+    onRemoved: () => addMulti('Crystals', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crystals' text="1.05x" /> gain</>,
   }, {
     lvl: 4,
-    onAdded: () => addMulti('XP', 2),
-    onRemoved: () => addMulti('XP', 1 / 2),
-    component: <>Level 4 -&#8201;<Currency id='XP' text="2x" /> gain</>,
+    onAdded: () => addMulti('Money', 1.05),
+    onRemoved: () => addMulti('Money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Money' text="1.05x" /> gain</>,
   }, {
     lvl: 5,
-    onAdded: () => addMulti('XP', 2),
-    onRemoved: () => addMulti('XP', 1 / 2),
-    component: <>Level 5 -&#8201;<Currency id='XP' text="2x" /> gain</>,
+    onAdded: () => addMulti('Crystals', 1.05),
+    onRemoved: () => addMulti('Crystals', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crystals' text="1.05x" /> gain</>,
   }, {
-    lvl: 10,
-    onAdded: () => addMulti('XP', 2),
-    onRemoved: () => addMulti('XP', 1 / 2),
-    component: <>Level 10 -&#8201;<Currency id='XP' text="2x" /> gain</>,
+    lvl: 11,
+    onAdded: () => addBase('XP', 1),
+    onRemoved: () => addMulti('XP', 1),
+    component: <> Plus <Currency id='XP' text="1" /> base</>,
   },
 ]
+
+// const updates: Record<string, () => void> = {}
+
+// setInterval(() => {
+//   for (const id in Currencies) {
+//     const currency = id as CurrencyName
+//     if (Currencies[currency].Per.gt(0)) addCurrency(currency)
+//   }
+//   for (const id in updates) updates[id]()
+// }, 1000)
 
 export {
   gameStates, useGameState,

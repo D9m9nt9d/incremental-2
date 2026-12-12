@@ -1,13 +1,14 @@
 import { levels, setGameState, useGameState } from "../scripts/gameStates"
-import { Currencies } from "../scripts/currencies"
+import { addCurrencyCustom, Currencies } from "../scripts/currencies"
 import { scrollTo } from "../scripts/utils"
 import Upgrade from "./Upgrade"
 import Row from "./Row"
 import Currency from "./Currency"
 import { notify } from "./Notify"
+import { Decimal as D } from "decimal.js"
 
 function Levels() {
-  const level = useGameState('level')
+  const level = useGameState('XPLevel')
 
   const step = 100
   const levelsPerStep = 10
@@ -19,10 +20,11 @@ function Levels() {
       notify('Not enough XP')
       return
     }
-    setGameState('level', (prev: number) => prev + 1)
+    addCurrencyCustom('XP', D(-cost), D(1), false)
+    setGameState('XPLevel', (prev: number) => prev + 1)
   }
 
-  return (<div className="p-3 bg-zinc-100 border-3 border-zinc-300">
+  return (<div id="XPLevels" className="p-3 bg-zinc-100 border-3 border-zinc-300">
     <div className="flex flex-col gap-2">
       <Row className="w-full justify-between items-baseline
         bg-gray-200 py-1 px-3">
@@ -30,7 +32,7 @@ function Levels() {
         <p className="text-2xl mr-1 tabular-nums">{level}</p>
       </Row>
       <button className="w-full flex flex-row gap-1 justify-center select-none
-        border-3 border-gray-400 bg-gray-200 py-2 px-4 font-semibold
+        border-3 border-gray-300 bg-gray-200 py-2 px-4 font-semibold
         hover:bg-gray-300 active:translate-y-px"
         onClick={onClick} 
       >Level up for<Currency id="XP" text={cost.toFixed()} />
@@ -44,8 +46,8 @@ function Levels() {
       ">
         {levels.map(lvl => {
           return (
-            <span key={lvl.lvl} className={"whitespace-pre tabular-nums " + (level < lvl.lvl ? 'opacity-50' : '')}>
-              {lvl.component}
+            <span key={lvl.lvl} className={"whitespace-pre " + (level < lvl.lvl ? 'opacity-50' : '')}>
+              Level <span className="tabular-nums tracking-tighter">{lvl.lvl}</span> -{lvl.component}
             </span>
           )
         })}
@@ -62,7 +64,7 @@ function ItemShop() {
 
 function Secondary() {
   const hasItemShop = useGameState('HasItemShop')
-  const hasLevels = useGameState('HasLevels')
+  const hasLevels = useGameState('HasXPLevels')
 
   return (
     <div className="
@@ -76,7 +78,7 @@ function Secondary() {
         <Upgrade style='s' id="#4-XP" />
         <Upgrade style='s' id="#5-XP" />
       </Row>
-      <Row>
+      <Row className="mt-10">
         {hasLevels && <Levels />}
         {hasItemShop && <ItemShop />}
       </Row>

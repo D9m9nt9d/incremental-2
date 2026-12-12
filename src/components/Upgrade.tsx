@@ -6,8 +6,8 @@ import Currency from './Currency.tsx'
 import { random, setConfettiContainer } from '../scripts/utils.ts';
 import { notify } from './Notify.tsx';
 
-function Upgrade({ id, className, style }: {
-  id: string, className?: string, style?: 's'
+function Upgrade({ id, className, style, size = 5, height }: {
+  id: string, className?: string, style?: 's', size?: number, height?: number
 }) {
   if (!Upgrades[id]) {
     console.warn('Invalid upgrade id - ' + id)
@@ -108,18 +108,22 @@ function Upgrade({ id, className, style }: {
     console.warn('Invalid upgrade style - ' + style)
   }
 
+  const width = 52 * size
+  height = 15.6 * (height ?? size)
+
   return (
-      <div id={id} className={`w-[260px] h-fit ${prim} ${(className ? className : '')}`}>
+      <div id={id} className={`h-fit ${prim} ${(className ? className : '')}`}
+        style={{ width: `${width}px` }}>
         <div className='py-1 px-2 flex flex-row justify-between'>
           <div className=''>{id}</div>
           <div className='p'>{upgInfo.Label}</div>
         </div>
-        <div className={`text-center h-[78px] ${seco}
+        <div className={`text-center ${seco}
         overflow-y-auto scrollbar-thin scrollbar-gutter-both scrollbar-track-transparent
         transition-all transition-discrete duration-200 ease-in-out
         flex content-center-safe justify-center-safe
         flex-row flex-wrap whitespace-pre-wrap
-        `}>
+        `} style={{ height: `${height}px` }}>
           {lvlInfo.Description || upgInfo.FallbackDescription}
         </div>
         <div className={'py-1 px-2 flex flex-row justify-between select-none ' + (Maxed ? '' : 'cursor-pointer')}

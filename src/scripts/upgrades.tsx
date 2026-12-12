@@ -1,7 +1,7 @@
 import { Decimal as D } from "decimal.js"
 import type { ReactNode } from "react"
 
-import { addBase, addCurrency, addMulti, changeMulti, Currencies, deleteMulti, setCurrency, type CurrencyName } from "./currencies.ts"
+import { addBase, addCurrency, addCurrencyCustom, addMulti, changeMulti, Currencies, deleteMulti, formatCurrency, setCurrency, type CurrencyName } from "./currencies.ts"
 import { deletePin, pinIfNotPinned } from "./scrollables.ts"
 import { setGameState } from "./gameStates.tsx"
 
@@ -843,9 +843,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       OnRemoved() {
         clearInterval(this.other);
         deleteMulti('Money', 'crymon')
-        const upg = Upgrades['#35']
-        upg.Levels[0].Description = null
-        upg.setState?.('refresh')
+        Upgrades['#35'].Levels[0].Description = null
       },
     })],
     LoadPriority: 1,
@@ -894,6 +892,78 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#48': PlusCurUpg("#47", 12),
 
   '#49': {
+    Label: 'Slow earning',
+    FallbackDescription: <>Money boosts money</>,
+    Levels: [level({
+      Cost: {
+        'Crystals': 100_000,
+        'Money': 1_000_000,
+      },
+      OnBought() {
+        function getMultiplier(value: D): number {
+          if (value.lte(0) || value.isNaN()) return 0;
+          // 0..100k: linear 1 -> 2
+          if (value.lt(100_000)) return 1 + value.div(100_000).toNumber();
+          // 100k+: log scale, 1e5 -> 2, 1e6 -> 3, 1e7 -> 4
+          return D.log10(value).toNumber() - 3;
+        }
+        
+        const upgFif = Upgrades['#50']
+        const lvlFif = upgFif.Levels[0]
+
+        const upg = Upgrades['#49']
+        const lvl = upg.Levels[0]
+
+        function update() {
+          lvlFif.Description = <>
+            <Currency id='Money' text={formatCurrency(Currencies.Money.Value)} size={6} className="tabular-nums tracking-tighter" />
+            <span className="text-xl font-bold">&#8201;{" =>"}</span>
+            <Currency id='Crimson money' text={formatCurrency(Currencies.Money.Value.div(100000))} size={6} className="tabular-nums tracking-tighter" />
+            Buying this upgrade will make you lose all your basic currencies and upgrades up until
+            this point (upgrades from #1 to #50).
+          </>
+          upgFif.setState?.('refresh')
+
+          const boost = getMultiplier(Currencies.Money.Value)
+          lvl.Description = <>{cur('Money', formatCurrency(Currencies.Money.Value))} money boost: {cur('Money', boost.toFixed(2) + 'x')}</>
+          changeMulti('Money', 'monmon', boost)
+          upg.setState?.('refresh')
+        }
+
+        update()
+        this.other = setInterval(update, 1000);
+      },
+      OnRemoved() {
+        clearInterval(this.other);
+        Upgrades['#49'].Levels[0].Description = null
+      },
+    })],
+    LoadPriority: 10,
+    Requirements: ["#48"], Unlocks: [],
+  },
+
+  '#50': {
+    Label: 'Additional currency',
+    FallbackDescription: '???',
+    Levels: [level({
+      CostLabel: 'Free?',
+      OnBought: () => {
+        for (let i = 1; i <= 19; i++) { setLevel('#' + i, 0) }
+        for (let i = 20; i <= 22; i++) { setLevel('#' + i + 'A', 0); setLevel('#' + i + 'B', 0) }
+        for (let i = 23; i <= 50; i++) { setLevel('#' + i, 0) }
+        addCurrencyCustom('Crimson money', Currencies.Money.Value.div(1000))
+        setCurrency('Money', D(0))
+        setCurrency('Crystals', D(0))
+      },
+      OnRemoved: () => {
+        Upgrades['#50'].Levels[0].Description = null
+      },
+    })],
+    LoadPriority: 10,
+    Requirements: ["#49"], Unlocks: [],
+  },
+
+  '#51': {
     Label: 'Additional board',
     FallbackDescription: <>Unlock secondary board {s('(scroll right)', 'text-sm opacity-80')}</>,
     Levels: [level({
@@ -904,7 +974,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       OnRemoved: () => setGameState('HasSecondaryBoard', false),
     })],
     LoadPriority: 10,
-    Requirements: ["#48"], Unlocks: [],
+    Requirements: ["#49"], Unlocks: [],
   },
 
   // Secondary board
@@ -914,8 +984,14 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: [level({
       Description: <>You can buy levels with XP to get permanent boosts.</>,
       Cost: { 'XP': 300 },
-      OnBought: () => setGameState('HasLevels', true),
-      OnRemoved: () => setGameState('HasLevels', false),
+      OnBought() {
+        pinIfNotPinned('XPLevels')
+        setGameState('HasXPLevels', true)
+      },
+      OnRemoved() {
+        deletePin('XPLevels')
+        setGameState('HasXPLevels', false)
+      },
     })],
     LoadPriority: 1,
     Requirements: [], Unlocks: [],
@@ -924,7 +1000,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#4-XP': {
     Label: 'Unlocks item shop',
     Levels: [level({
-      Description: <>Item shop contains items that you can buy with different currencies to get permanent boosts.</>,
+      Description: <>Item shop contains items that you can buy with different currencies to get permanent boosts. {s('(Coming soon)', 'opacity-80 text-sm')}</>,
       Cost: { 'XP': 300 },
       OnBought: () => setGameState('HasItemShop', true),
       OnRemoved: () => setGameState('HasItemShop', false),
@@ -936,10 +1012,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#5-XP': {
     Label: 'XP gathering 3',
     Levels: [level({
-      Description: <>Plus {cur('XP', '1')} per second.</>,
-      Cost: {
-        'XP': 300
-      },
+      Description: <>Plus{cur('XP', '1')} per second.</>,
+      Cost: { 'XP': 300 },
       OnBought: () => addBase('XP', 1),
       OnRemoved: () => addBase('XP', -1)
     })],
@@ -1048,6 +1122,9 @@ function setLevel(id: string, level: number, loaded: boolean = false) {
   const currentLvl = getLevel(id)
   const targetLvl = Math.max(0, Math.min(level, lvls.length))
 
+  BoughtUpgrades[id] = targetLvl
+  localStorage.setItem('boughtUpgrades', JSON.stringify(BoughtUpgrades))
+  
   const run = (i: number, action: () => void) => {
     try { action() }
     catch (e) {
@@ -1065,9 +1142,6 @@ function setLevel(id: string, level: number, loaded: boolean = false) {
   for (let i = currentLvl - 1; i >= targetLvl; i--) {
     run(i, () => lvls[i].OnRemoved(i + 1))
   }
-
-  BoughtUpgrades[id] = targetLvl
-  localStorage.setItem('boughtUpgrades', JSON.stringify(BoughtUpgrades))
 
   upgInfo.setState?.(targetLvl)
 }

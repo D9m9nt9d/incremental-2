@@ -120,10 +120,6 @@ function CrystalBurner() {
 }
 
 function Basic() {
-  const hasBoostMachine = useGameState('HasMBM')
-  const hasCrystalMine = useGameState('HasCM')
-  const hasCrystalBurner = useGameState('HasCB')
-
   useEffect(() => {
     if (sessionStorage.getItem("visited")) return;
     sessionStorage.setItem("visited", "true");
@@ -144,7 +140,7 @@ function Basic() {
       </Row>
       <Row className="mt-12">
         <Upgrade className="mt-2 mr-12" id='#5' />
-        {hasBoostMachine && <MoneyBoostingMachine />}
+        {useGameState('HasMBM') && <MoneyBoostingMachine />}
       </Row>
       <Row className="mt-15">
         <Upgrade className="" id='#6' />
@@ -154,7 +150,7 @@ function Basic() {
       <Upgrade className="mt-12 ml-80" id='#9' />
       <Upgrade className="mt-12 ml-30" id='#10' />
       <Upgrade className="mt-15" id="#11" />
-      {hasCrystalMine && <CrystalMine />}
+      {useGameState('HasCM') && <CrystalMine />}
       <Upgrade className="mt-15" id="#12" />
       <Row className="mt-15">
         <Upgrade className="" id='#13' />
@@ -185,7 +181,7 @@ function Basic() {
       <Upgrade className="mt-15 ml-5" id='#23' />
       <Row className="mt-10 items-center">
         <Upgrade className="ml-30 mr-10" id='#24' />
-        {hasCrystalBurner && <CrystalBurner />}
+        {useGameState('HasCB') && <CrystalBurner />}
       </Row>
       <Row className="mt-15">
         <Upgrade className="mt-2" id='#32' />
@@ -223,6 +219,10 @@ function Basic() {
       <Upgrade className="mt-10 mr-50" id='#47' />
       <Upgrade className="mt-10 ml-50" id='#48' />
       <Upgrade className="mt-15" id='#49' />
+      <Row className="items-center">
+        <Upgrade className="mt-15 ml-50" id='#50' size={7} height={10} />
+        <Upgrade className="mt-15 ml-15" id='#51' />
+      </Row>
     </div>
   )
 }

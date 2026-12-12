@@ -2,6 +2,7 @@ import Decimal from 'decimal.js';
 import moneyIcon from '/src/assets/images/money.svg'
 import crystalsIcon from '/src/assets/images/crystal.svg'
 import xpIcon from '/src/assets/images/xp.svg'
+import crimsonMoneyIcon from '/src/assets/images/crimson-money.svg'
 
 // Types
 
@@ -37,6 +38,10 @@ const Currencies = {
     'Secondary', xpIcon, "#3584c5",
     'text-sky-700 font-medium font-[Tektur]'
   ),
+  'Crimson money': createCurrency('Crimson money',
+    'Secondary', crimsonMoneyIcon, '#d31323',
+    'text-rose-700 font-medium font-[Comic+Neue]'
+  )
 } satisfies Record<string, CurrencyItem>;
 
 function createCurrency(name: string, category: string, icon: string, particleColor: string, className: string): CurrencyItem {

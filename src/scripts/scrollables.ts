@@ -13,18 +13,23 @@ const scrollables = {
   MoneyBooster: {
     className: 'text-green-600',
     display: 'Money booster',
-    index: 0
+    index: 0,
   },
   CrystalMine: {
     className: 'font-[Jost] text-violet-500',
     display: 'Crystal mine',
-    index: 1
+    index: 1,
   },
   CrystalBurner: {
     className: 'font-[Jost] text-purple-600',
     display: 'Crystal burner',
-    index: 2
+    index: 2,
   },
+  XPLevels: {
+    className: 'font-[Tektur] text-blue-800',
+    display: 'Levels',
+    index: 3,
+  }
 } satisfies Record<string, ScrollableItem>;
 
 function pinIfNotPinned(name: ScrollableName) {
