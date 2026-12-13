@@ -6,7 +6,6 @@ import { deletePin, pinIfNotPinned } from "./scrollables.ts"
 import { getGameState, intervals, setGameState } from "./gameStates.tsx"
 
 import Currency from "../components/Currency.tsx"
-import Row from "../components/Row.tsx"
 import Id from "../components/Id.tsx"
 
 type Cost = Partial<Record<CurrencyName, D.Value>>

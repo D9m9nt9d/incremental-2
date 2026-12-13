@@ -11,7 +11,7 @@ type Pinned = Partial<Record<ScrollableName, boolean>>
 
 const scrollables = {
   MoneyBooster: {
-    className: 'text-green-600',
+    className: 'text-green-600 font-[Comic_Neue]',
     display: 'Money booster',
     index: 0,
   },
