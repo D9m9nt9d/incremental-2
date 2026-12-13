@@ -220,22 +220,30 @@ const levels: lvl[] = [
   },
 ]
 
-// const updates: Record<string, () => void> = {}
+// Updates
 
-// setInterval(() => {
-//   for (const id in Currencies) {
-//     const currency = id as CurrencyName
-//     if (Currencies[currency].Per.gt(0)) addCurrency(currency)
-//   }
-//   for (const id in updates) updates[id]()
-// }, 1000)
+import { addCurrency, Currencies, type CurrencyName } from "./currencies";
+
+const intervals: Record<string, () => void> = {}
+
+setInterval(() => {
+  for (const id in Currencies) {
+    const currency = id as CurrencyName
+    if (Currencies[currency].Per.gt(0)) addCurrency(currency)
+  }
+  for (const id in intervals) intervals[id]()
+}, 1000)
+
+// Export
 
 export {
   gameStates, useGameState,
   getGameState, setGameState,
   loadSavedGameStates,
-  levels,
+  levels, intervals,
 }
+
+// Other but less cool
 
 function createRandomCrystal() {
   return {

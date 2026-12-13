@@ -1,9 +1,9 @@
 import { Decimal as D } from "decimal.js"
 import type { ReactNode } from "react"
 
-import { addBase, addCurrency, addCurrencyCustom, addMulti, changeMulti, Currencies, deleteMulti, formatCurrency, setCurrency, type CurrencyName } from "./currencies.ts"
+import { addBase, addCurrencyCustom, addMulti, changeMulti, Currencies, deleteMulti, formatCurrency, setCurrency, type CurrencyName } from "./currencies.ts"
 import { deletePin, pinIfNotPinned } from "./scrollables.ts"
-import { setGameState } from "./gameStates.tsx"
+import { intervals, setGameState } from "./gameStates.tsx"
 
 import Currency from "../components/Currency.tsx"
 import Row from "../components/Row.tsx"
@@ -105,14 +105,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       level({
         Description: <>Start generating{cur('Money', '0.0001')} per second</>,
         CostLabel: 'Free!',
-        OnBought() {
-          addBase('Money', 0.0001)
-          this.other = setInterval(() => addCurrency('Money'), 1000);
-        },
-        OnRemoved() {
-          addBase('Money', -0.0001)
-          clearInterval(this.other)
-        }
+        OnBought: () => addBase('Money', 0.0001),
+        OnRemoved: () => addBase('Money', -0.0001),
       }),
     ],
     LoadPriority: 1,
@@ -218,13 +212,10 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         Description: <>Auto click money boosting machine</>,
         Cost: { 'Money': 499 },
         OnBought() {
-          this.other = setInterval(() => {
-            setGameState('BMBpercents',
-              (prev: any) => Math.min(prev + 7, 100))
-          }, 1000)
+          intervals['#7'] = () => setGameState('BMBpercents', (prev: any) => Math.min(prev + 7, 100))
         },
         OnRemoved() {
-          clearInterval(this.other)
+          delete intervals['#7']
         }
       })
     ],
@@ -373,14 +364,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Money': 10,
         'Crystals': 10,
       },
-      OnBought() {
-        addBase('XP', 1)
-        this.other = setInterval(() => addCurrency('XP'), 1000);
-      },
-      OnRemoved() {
-        addBase('XP', -1)
-        clearInterval(this.other)
-      }
+      OnBought: () => addBase('XP', 1),
+      OnRemoved: () => addBase('XP', -1),
     })],
     LoadPriority: 1,
     Requirements: ['#15'], Unlocks: [],
@@ -514,15 +499,11 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       },
       OnBought() {
         multUpgLvl('#20A', 100, 1)
-
         addBase('Crystals', 3)
-        this.other = setInterval(() => addCurrency('Crystals'), 1000);
       },
       OnRemoved() {
         multUpgLvl('#20A', 1 / 100, 1)
-
         addBase('Crystals', -3)
-        clearInterval(this.other)
       }
     })],
     LoadPriority: 1,
@@ -838,10 +819,10 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         }
 
         update()
-        this.other = setInterval(update, 2000);
+        intervals['#50'] = update;
       },
       OnRemoved() {
-        clearInterval(this.other);
+        delete intervals['#50'];
         deleteMulti('Money', 'crymon')
         Upgrades['#35'].Levels[0].Description = null
       },
@@ -930,11 +911,11 @@ const Upgrades: { [key: string]: UpgradeItem } = {
           upg.setState?.('refresh')
         }
 
-        update()
-        this.other = setInterval(update, 1000);
+        update();
+        intervals['#49'] = update;
       },
       OnRemoved() {
-        clearInterval(this.other);
+        delete intervals['#49'];
         Upgrades['#49'].Levels[0].Description = null
       },
     })],
