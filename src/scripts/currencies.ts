@@ -3,6 +3,7 @@ import moneyIcon from '/src/assets/images/money.svg'
 import crystalsIcon from '/src/assets/images/crystal.svg'
 import xpIcon from '/src/assets/images/xp.svg'
 import crimsonMoneyIcon from '/src/assets/images/crimson-money.svg'
+import gearIcon from '/src/assets/images/gear.svg'
 
 // Types
 
@@ -27,7 +28,7 @@ type CurrencyName = keyof typeof Currencies & string;
 const Currencies = {
   Money: createCurrency('Money',
     'Basic', moneyIcon, "#529b5d",
-    'text-green-600 font-medium font-[Comic+Neue]'
+    'text-green-600 font-bold font-[Comic_Neue]'
   ),
   Crystals: createCurrency('Crystals',
     'Basic', crystalsIcon, "#9261ce",
@@ -39,8 +40,12 @@ const Currencies = {
   ),
   'Crimson money': createCurrency('Crimson money',
     'Secondary', crimsonMoneyIcon, '#d31323',
-    'text-rose-700 font-medium font-[Comic+Neue]'
-  )
+    'text-rose-700 font-bold font-[Comic_Neue] text-50'
+  ),
+  Gears: createCurrency('Gears',
+    'Secondary', gearIcon, '#605e5e',
+    'text-zinc-600 font-medium font-[Arimo]'
+  ),
 } satisfies Record<string, CurrencyItem>;
 
 function createCurrency(name: string, category: string, icon: string, particleColor: string, className: string): CurrencyItem {

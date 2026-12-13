@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react"
 import { addBase, addMulti, changeMulti } from "./currencies"
-import { random, randomFloat } from "./utils"
+import { random, randomFloat, setConfettiContainer } from "./utils"
 import { Decimal as D } from "decimal.js"
 import Currency from "../components/Currency"
 
@@ -95,8 +95,9 @@ const gameStates = defineGameStates({
   HasCM: {
     value: false,
     onChanged(value) {
-      if (value) { 
-        gameStates.CSTiming.onChanged?.(gameStates.CSTiming.value) }
+      if (value) {
+        gameStates.CSTiming.onChanged?.(gameStates.CSTiming.value)
+      }
       else {
         clearInterval(gameStates.CSTiming.other)
         setGameState('Crystals', [])
@@ -179,6 +180,10 @@ const gameStates = defineGameStates({
       this.other = value
     }
   },
+
+  HasAutomationBoard: { value: false },
+  HasAM: { value: false },
+  EnabledAutomations: { save: true, value: {}, }
 })
 
 // Other
@@ -189,7 +194,7 @@ type lvl = {
   lvl: number,
   onAdded: () => void,
   onRemoved: () => void,
-  component: ReactNode
+  component: ReactNode,
 }
 
 const levels: lvl[] = [
@@ -219,16 +224,72 @@ const levels: lvl[] = [
     onRemoved: () => addMulti('Crystals', 1 / 1.05),
     component: <>&#8201;<Currency id='Crystals' text="1.05x" /> gain</>,
   }, {
-    lvl: 11,
-    onAdded: () => addBase('XP', 1),
-    onRemoved: () => addMulti('XP', 1),
-    component: <> Plus <Currency id='XP' text="1" /> base</>,
+    lvl: 15,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
+  }, {
+    lvl: 20,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
+  }, {
+    lvl: 25,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
+  }, {
+    lvl: 30,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
+  }, {
+    lvl: 35,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
+  }, {
+    lvl: 40,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
+  }, {
+    lvl: 45,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
+  }, {
+    lvl: 50,
+    onAdded: () => addMulti('Crimson money', 1.05),
+    onRemoved: () => addMulti('Crimson money', 1 / 1.05),
+    component: <>&#8201;<Currency id='Crimson money' text="1.05x" /> gain</>,
   },
 ]
+
+type automation = {
+  unlocked: boolean,
+  name: string,
+  order: string[],
+  conditions?: { [key: string]: () => boolean }
+}
+
+const automations: Record<any, automation> = {
+  1: {
+    unlocked: true,
+    name: 'from #1 to #11',
+    order: fromTo(1, 11),
+  },
+  2: {
+    unlocked: true,
+    name: 'from #12 to #15',
+    order: fromTo(12, 15),
+  }
+}
 
 // Updates
 
 import { addCurrency, Currencies, type CurrencyName } from "./currencies";
+import { buyUpgrade } from "./upgrades"
 
 const intervals: Record<string, () => void> = {}
 
@@ -237,8 +298,51 @@ setInterval(() => {
     const currency = id as CurrencyName
     if (Currencies[currency].Per.gt(0)) addCurrency(currency)
   }
+
   for (const id in intervals) intervals[id]()
+
+  const enabledAutomations = getGameState('EnabledAutomations')
+  for (const autoId in enabledAutomations) {
+    const isOn = enabledAutomations[autoId]
+    if (!isOn) return
+
+    const info = automations[autoId]
+    if (!info.unlocked) return
+
+    info.order.forEach(id => {
+      let i = 0
+      while (buyUpgrade(id)[0]) i++
+      if (i > 0) doParticles(id + 'btn', Math.min(i * 35, 250))
+    })
+  }
 }, 1000)
+
+function doParticles(id: string, amount: number) {
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  const rect = element.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+
+  confetti({
+    position: {
+      x: (x / window.innerWidth) * 100,
+      y: (y / window.innerHeight) * 100,
+    },
+    spread: 360,
+    count: amount,
+    startVelocity: 10,
+    gravity: 1,
+    decay: 0.9,
+    ticks: 60,
+    scalar: 0.7,
+    shapes: ["circle"],
+    colors: ["#e7e9ec", "#d3d8e0", "#acb5c2"],
+    flat: true,
+    disableForReducedMotion: false,
+  }).then(container => setConfettiContainer(container));
+}
 
 // Export
 
@@ -246,7 +350,8 @@ export {
   gameStates, useGameState,
   getGameState, setGameState,
   loadSavedGameStates,
-  levels, intervals,
+  levels, automations,
+  intervals,
 }
 
 // Other but less cool
@@ -262,3 +367,11 @@ function createRandomCrystal() {
   }
 }
 
+function fromTo(first: number, last: number, postfixes: string[] = ['']) {
+  const array: string[] = []
+
+  for (let i = first; i <= last; i++)
+    postfixes.forEach(postfix => array.push(`#${i}${postfix}`))
+
+  return array
+}

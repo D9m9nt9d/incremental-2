@@ -29,7 +29,12 @@ const scrollables = {
     className: 'font-[Tektur] text-blue-800',
     display: 'Levels',
     index: 3,
-  }
+  },
+  AutomationMachine: {
+    className: 'font-[Suwannaphum] text-zinc-700',
+    display: 'Automations',
+    index: 5,
+  },
 } satisfies Record<string, ScrollableItem>;
 
 function pinIfNotPinned(name: ScrollableName) {

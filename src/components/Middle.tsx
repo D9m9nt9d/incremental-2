@@ -3,15 +3,17 @@ import { Upgrades } from "../scripts/upgrades.tsx"
 import { useGameState } from "../scripts/gameStates.tsx"
 import Basic from "./Basic.tsx"
 import Secondary from "./Secondary.tsx"
-
+import Automation from "./Automation.tsx"
 
 function Middle() {
   const HasSecondaryBoard = useGameState('HasSecondaryBoard')
+  const HasAutomationBoard = useGameState('HasAutomationBoard')
 
   return (
     <div className="flex flex-row relative">
       <Basic />
       {HasSecondaryBoard && <Secondary />}
+      {HasAutomationBoard && <Automation />}
       <Paths />
     </div>
   )

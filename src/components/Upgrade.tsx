@@ -7,7 +7,7 @@ import { random, setConfettiContainer } from '../scripts/utils.ts';
 import { notify } from './Notify.tsx';
 
 function Upgrade({ id, className, style, size = 5, height }: {
-  id: string, className?: string, style?: 's', size?: number, height?: number
+  id: string, className?: string, style?: 's' | 'a', size?: number, height?: number
 }) {
   if (!Upgrades[id]) {
     console.warn('Invalid upgrade id - ' + id)
@@ -104,6 +104,9 @@ function Upgrade({ id, className, style, size = 5, height }: {
   } else if (style === 's') {
     prim = 'bg-zinc-100 text-zinc-800 border-3 border-zinc-300 rounded-md'
     seco = 'bg-zinc-200/50 scrollbar-thumb-zinc-200 hover:scrollbar-thumb-zinc-300'
+  } else if (style === 'a') {
+    prim = 'bg-zinc-300 text-zinc-800 rounded-md border-3 border-zinc-400'
+    seco = 'bg-zinc-200/50 scrollbar-thumb-zinc-200 hover:scrollbar-thumb-zinc-300'
   } else {
     console.warn('Invalid upgrade style - ' + style)
   }
@@ -121,12 +124,11 @@ function Upgrade({ id, className, style, size = 5, height }: {
         <div className={`text-center ${seco}
         overflow-y-auto scrollbar-thin scrollbar-gutter-both scrollbar-track-transparent
         transition-all transition-discrete duration-200 ease-in-out
-        flex content-center-safe justify-center-safe
-        flex-row flex-wrap whitespace-pre-wrap
+        content-center-safe justify-center-safe whitespace-pre-wrap
         `} style={{ height: `${height}px` }}>
           {lvlInfo.Description || upgInfo.FallbackDescription}
         </div>
-        <div className={'py-1 px-2 flex flex-row justify-between select-none ' + (Maxed ? '' : 'cursor-pointer')}
+        <div id={id + 'btn'} className={'py-1 px-2 flex flex-row justify-between select-none ' + (Maxed ? '' : 'cursor-pointer')}
           onClick={onClick} onContextMenu={onRightClick}>
           <div className='flex flex-row flex-wrap'>{cost}</div>
           <div>{Maxed ? 'Maxed!' : `${level}/${lvls.length}`}</div>

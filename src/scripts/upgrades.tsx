@@ -577,8 +577,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#24': {
     Label: 'Crystal burner',
     Levels: [level({
-      Description: <>{cur('Crystals', 'Crystals')}{s(' burner machine')}
-        {s('(burn crystals to get a money boost)', 'text-sm opacity-80')}</>,
+      Description: <>{cur('Crystals', 'Crystals')} burner machine<br/>
+        {s('(burn crystals to get a money boost)', 'text-xs opacity-80')}</>,
       Cost: {
         'Money': 250,
         'Crystals': 1000,
@@ -632,7 +632,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
 
   '#27': {
     Label: '',
-    FallbackDescription: <>Cheaper fuel <Row>({cur('Crystals', '-5')} )</Row></>,
+    FallbackDescription: <>Cheaper fuel ({cur('Crystals', '-5')} )</>,
     Levels: levels(15, {
       Cost: (i) => {
         return {
@@ -649,7 +649,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
 
   '#28': {
     Label: '',
-    FallbackDescription: <>Bigger money boost (+1x),<br />but more expensive fuel <Row>({cur('Crystals', '+10 ')})</Row></>,
+    FallbackDescription: <>Bigger money boost (+1x),<br />but more expensive fuel<br/>({cur('Crystals', '+10 ')})</>,
     Levels: levels(5, {
       Cost: (i) => {
         return {
@@ -687,7 +687,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
 
   '#30': {
     Label: '',
-    FallbackDescription: <>Bigger crystal boost (+1x),<br />but more expensive fuel<Row>({cur('Crystals', '+20 ')})</Row></>,
+    FallbackDescription: <>Bigger crystal boost (+1x),<br />but more expensive fuel<br/>({cur('Crystals', '+20 ')})</>,
     Levels: levels(3, {
       Cost: (i) => {
         return {
@@ -754,8 +754,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         () => addBase('Money', 0.6)
       ],
       OnRemoved: [
-        () => addBase('Money', 0.4),
-        () => addBase('Money', 0.6)
+        () => addBase('Money', -0.4),
+        () => addBase('Money', -0.6)
       ],
     }),
     LoadPriority: 1,
@@ -768,7 +768,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       Description: <>Plus{cur('Crystals', '20')} base</>,
       Cost: { 'Crystals': 10000, Money: 5000 },
       OnBought: () => addBase('Crystals', 20),
-      OnRemoved: () => addBase('Crystals', 20),
+      OnRemoved: () => addBase('Crystals', -20),
     })],
     LoadPriority: 1,
     Requirements: ['#32'], Unlocks: [],
@@ -780,7 +780,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       Description: <>Plus{cur('Money', '3')} base</>,
       Cost: { 'Crystals': 50000, Money: 10000 },
       OnBought: () => addBase('Money', 3),
-      OnRemoved: () => addBase('Money', 3),
+      OnRemoved: () => addBase('Money', -3),
     })],
     LoadPriority: 1,
     Requirements: ['#33'], Unlocks: [],
@@ -789,7 +789,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#2-XP': {
     Label: 'XP gathering 2',
     Levels: [level({
-      Description: <>Plus {cur('XP', '1')} per second.</>,
+      Description: <>Plus{cur('XP', '1')} per second.</>,
       Cost: {
         'Money': 20_000,
         'Crystals': 100_000,
@@ -868,7 +868,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: [level({
       Cost: { 'Money': 500_000_000 },
       OnBought: () => addBase('Money', 10),
-      OnRemoved: () => addBase('Money', 10),
+      OnRemoved: () => addBase('Money', -10),
     })],
     LoadPriority: 1,
     Requirements: ['#35'], Unlocks: []
@@ -909,6 +909,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
             <Currency id='Money' text={money.Formatted} size={6} className="tabular-nums tracking-tighter" />
             <span className="text-xl font-bold">&#8201;{" =>"}</span>
             <Currency id='Crimson money' text={formatCurrency(getCrimsonGain())} size={6} className="tabular-nums tracking-tighter" />
+            <br/>
             Buying this upgrade will make you lose all your basic currencies and upgrades up until
             this point (upgrades from #1 to #50).
           </>
@@ -925,6 +926,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       },
       OnRemoved() {
         delete intervals['#49'];
+        deleteMulti('Money', 'monmon')
         Upgrades['#49'].Levels[0].Description = null
       },
     })],
@@ -942,7 +944,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         for (let i = 20; i <= 22; i++) { setLevel('#' + i + 'A', 0); setLevel('#' + i + 'B', 0) }
         for (let i = 23; i <= 50; i++) { setLevel('#' + i, 0) }
         setLevel('#37A', 0)
-        
+
         addCurrencyCustom('Crimson money', getCrimsonGain())
         setCurrency('Money', D(0))
         setCurrency('Crystals', D(0))
@@ -1009,8 +1011,38 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         }
       },
       OnBought: () => () => addBase('Money', 0.01),
-      OnRemoved: () => () => addBase('Money', 0.01),
+      OnRemoved: () => () => addBase('Money', -0.01),
     }),
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+
+  '#55': {
+    Label: 'More crystals',
+    FallbackDescription: <>{cur('Crystals', '1.1x')} crystals gain</>,
+    Levels: levels(5, {
+      Cost: (i) => {
+        return {
+          'Crimson money': i * 10
+        }
+      },
+      OnBought: () => () => addBase('Crystals', 0.01),
+      OnRemoved: () => () => addBase('Crystals', -0.01),
+    }),
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+
+  '#56': {
+    Label: 'More crimson',
+    FallbackDescription: <>{cur('Crimson money', '2x')} gain</>,
+    Levels: [level({
+      Cost: {
+        'Crimson money': 25
+      },
+      OnBought: () => addMulti('Crimson money', 2),
+      OnRemoved: () => addMulti('Crimson money', 1 / 2),
+    })],
     LoadPriority: 1,
     Requirements: [], Unlocks: [],
   },
@@ -1018,13 +1050,29 @@ const Upgrades: { [key: string]: UpgradeItem } = {
   '#6-XP': {
     Label: 'XP gathering 4',
     Levels: [level({
-      Description: <>Plus {cur('XP', '1')} per second.</>,
+      Description: <>Plus{cur('XP', '1')} per second.</>,
       Cost: { 'Crimson money': 50 },
       OnBought: () => addBase('XP', 1),
       OnRemoved: () => addBase('XP', -1),
     })],
     LoadPriority: 1,
     Requirements: [], Unlocks: [],
+  },
+
+  '#57': {
+    Label: 'Yeah',
+    FallbackDescription: <>Unlock automation board</>,
+    Levels: [level({
+      Cost: { 'Crimson money': 5, 'Money': 500_000 },
+      OnBought: () => {
+        setGameState('HasAutomationBoard', true)
+      },
+      OnRemoved: () => {
+        setGameState('HasAutomationBoard', false)
+      },
+    })],
+    LoadPriority: 1,
+    Requirements: ['#56'], Unlocks: [],
   },
 
   // Secondary board
@@ -1070,6 +1118,33 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     LoadPriority: 1,
     Requirements: [], Unlocks: [],
   },
+
+  // Automation board
+
+  '#1-AUTO': {
+    Label: 'Automation',
+    Levels: [level({
+      Description: <>Start generating {cur('Gears', '1')} per second.<br/>Unlock the automation machine.<br/>{s('(Work in progress)', 'text-sm opacity-60')}</>,
+      Cost: {
+        'Money': 5_000_000,
+        'Crystals': 1_000_000,
+        'XP': 500,
+        'Crimson money': 100, 
+      },
+      OnBought: () => {
+        addBase('Gears', 1)
+        pinIfNotPinned('AutomationMachine')
+        setGameState('HasAM', true)
+      },
+      OnRemoved: () => {
+        addBase('Gears', -1)
+        deletePin('AutomationMachine')
+        setGameState('HasAM', false)
+      }
+    })],
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
 }
 
 function PlusCurUpg(req: string, amount: number) {
@@ -1081,7 +1156,7 @@ function PlusCurUpg(req: string, amount: number) {
         'Money': 500 * 2 ** amount
       },
       OnBought: () => addBase('Money', amount),
-      OnRemoved: () => addBase('Money', amount),
+      OnRemoved: () => addBase('Money', -amount),
     })],
     LoadPriority: 1,
     Requirements: [req], Unlocks: []
@@ -1093,6 +1168,9 @@ function fromTo(from: any, to: any) {
 }
 
 function cur(currency: CurrencyName, text?: string) {
+  if (currency === 'Gears')
+    return <Currency id={currency} text={text} />
+  
   return (<>&#8201;<Currency id={currency} text={text} /></>)
 }
 

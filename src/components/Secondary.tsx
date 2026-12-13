@@ -44,9 +44,9 @@ function Levels() {
       <div className="h-30 overflow-y-auto scrollbar-thin scrollbar-gutter-both flex flex-col
         scrollbar-track-transparent scrollbar-thumb-zinc-300/50 hover:scrollbar-thumb-zinc-300
       ">
-        {levels.map(lvl => {
+        {levels.map((lvl, index) => {
           return (
-            <span key={lvl.lvl} className={"whitespace-pre " + (level < lvl.lvl ? 'opacity-50' : '')}>
+            <span key={index} className={"whitespace-pre " + (level < lvl.lvl ? 'opacity-50' : '')}>
               Level <span className="tabular-nums tracking-tighter">{lvl.lvl}</span> -{lvl.component}
             </span>
           )
@@ -85,7 +85,8 @@ function Secondary() {
 
       <button
         onClick={() => scrollTo('#4-XP')}
-        className="mt-auto px-6 py-2 rounded-full bg-zinc-400 text-white opacity-50
+        className="top-1962 absolute h-10 w-42
+          rounded-full bg-zinc-400 text-white opacity-50 
           hover:bg-zinc-500 transition-colors cursor-pointer"
       >scroll to the top
       </button>

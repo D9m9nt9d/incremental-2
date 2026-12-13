@@ -229,6 +229,12 @@ function Basic() {
         <Upgrade id='#53' />
         <Upgrade id='#54' />
       </Row>
+      <Row className="items-center mt-15 gap-15">
+        <Upgrade id='#55' />
+        <Upgrade id='#56' />
+        <Upgrade id='#6-XP' />
+      </Row>
+      <Upgrade className="mt-15 mr-10" id="#57" />
     </div>
   )
 }
