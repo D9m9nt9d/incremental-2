@@ -11,15 +11,14 @@ interface CurrencyItem {
   Base: Decimal.Instance
   Multis: Decimal.Instance
   Per: Decimal.Instance
+  Formatted: string
   ActiveMultis: {
     [key: string]: Decimal.Value
   }
   ParticleColor: string
   Category: string
   Icon: string
-  states: {
-    [key: string]: (param: any) => void
-  }
+  setState: (param: string) => void
   className: string
 };
 
@@ -48,6 +47,7 @@ function createCurrency(name: string, category: string, icon: string, particleCo
   return {
     Value: Decimal(localStorage.getItem(name) ?? 0),
     Per: Decimal(0),
+    Formatted: '0',
     Base: Decimal(0),
     Multis: Decimal(1),
     ActiveMultis: {},
@@ -55,7 +55,7 @@ function createCurrency(name: string, category: string, icon: string, particleCo
     Category: category,
     Icon: icon,
     className: className,
-    states: {},
+    setState: () => {},
   };
 }
 
@@ -64,10 +64,10 @@ function createCurrency(name: string, category: string, icon: string, particleCo
 function setCurrency(name: CurrencyName, value: Decimal.Instance) {
   const currency = Currencies[name];
   currency.Value = value;
-  Object.values(currency.states).forEach(setState => {
-    setState(formatCurrency(value))
-  });
-  localStorage.setItem(name, value.toString())
+  const formatted = formatCurrency(value);
+  currency.Formatted = formatted;
+  currency.setState(formatted);
+  localStorage.setItem(name, value.toString());
 };
 
 function getPer(name: CurrencyName) {

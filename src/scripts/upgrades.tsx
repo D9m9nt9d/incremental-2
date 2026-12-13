@@ -8,7 +8,6 @@ import { intervals, setGameState } from "./gameStates.tsx"
 import Currency from "../components/Currency.tsx"
 import Row from "../components/Row.tsx"
 import Id from "../components/Id.tsx"
-import CurrencyRow from "../components/CurrencyRow.tsx"
 
 type Cost = Partial<Record<CurrencyName, D.Value>>
 type Check = () => true | string
@@ -97,6 +96,18 @@ function levels(amount: number, { Description, Cost, Check, CostLabel, OnBought,
 // First levels index is 0 but it sends parameter 1
 
 const r = Math.round
+
+function getMultiplier(value: D): number {
+  if (value.lte(0) || value.isNaN()) return 1;
+  // 0..100k: linear 1 -> 2s
+  if (value.lt(100_000)) return 1 + value.div(100_000).toNumber();
+  // 100k+: log scale, 100K -> 2, 1M -> 3, 10M -> 4
+  return D.log10(value).toNumber() - 3;
+}
+
+function getCrimsonGain(): D {
+  return Currencies.Money.Value.div(100000)
+}
 
 const Upgrades: { [key: string]: UpgradeItem } = {
   '#1': {
@@ -288,7 +299,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         const next = 5 - (i * step)
         return <>Crystal spawn speed<br />{fromTo(next + step, next)}</>
       },
-      Cost: (i) => { return { 'Crystals': Math.round(i ** 1.6) } },
+      Cost: (i) => { return { 'Crystals': r(i ** 1.6) } },
       OnBought: () => () => setGameState('CSTiming', (prev: number) => prev - 250),
       OnRemoved: () => () => setGameState('CSTiming', (prev: number) => prev + 250)
     }),
@@ -303,7 +314,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         const next = 5 + (i * step)
         return <>Crystals limit<br />{fromTo(next - step, next)}</>
       },
-      Cost: (i) => { return { 'Crystals': Math.round(i ** 1.3) } },
+      Cost: (i) => { return { 'Crystals': r(i ** 1.3) } },
       OnBought: () => () => setGameState('CSMax', (prev: number) => prev + 1),
       OnRemoved: () => () => setGameState('CSMax', (prev: number) => prev - 1)
     }),
@@ -346,8 +357,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
       Description: (i) => <>Plus{cur('Crystals', String(i / 10))} per crystal</>,
       Cost: (i) => {
         return {
-          'Money': Math.round(10 * i ** 1.7),
-          'Crystals': Math.round(10 * i ** 1.4),
+          'Money': r(10 * i ** 1.7),
+          'Crystals': r(10 * i ** 1.4),
         }
       },
       OnBought: () => (i) => setGameState('PerCrystal', (prev: D) => prev.plus(D(i / 10))),
@@ -405,7 +416,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: levels(4, {
       Cost: (i) => {
         return {
-          'Money': Math.round(20 * i ** 1.3),
+          'Money': r(20 * i ** 1.3),
         }
       },
       OnBought: () => () => setGameState('PerCrystal', (prev: D) => prev.plus(D(0.25))),
@@ -605,8 +616,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     Levels: levels(3, {
       Cost: (i) => {
         return {
-          'Money': Math.round(500 * i ** 1.2),
-          'Crystals': Math.round(950 * i ** 1.15),
+          'Money': r(500 * i ** 1.2),
+          'Crystals': r(950 * i ** 1.15),
         }
       },
       OnBought: () => () => setGameState('CBMinus', (prev: number) => prev - 0.04),
@@ -711,7 +722,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
             const next = 5 + (i * step)
             return <>Crystals limit<br />{fromTo(next - step, next)}</>
           },
-          Cost: (i) => { return { 'Crystals': Math.round(10 * i ** 1.1) } },
+          Cost: (i) => { return { 'Crystals': r(10 * i ** 1.1) } },
           OnBought: () => () => setGameState('CSMax', (prev: number) => prev + 1),
           OnRemoved: () => () => setGameState('CSMax', (prev: number) => prev - 1)
         })
@@ -800,20 +811,13 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Crystals': 100_000,
       },
       OnBought() {
-        function getMultiplier(value: D): number {
-          if (value.lte(0) || value.isNaN()) return 0;
-          // 0..100k: linear 1 -> 2
-          if (value.lt(100_000)) return 1 + value.div(100_000).toNumber();
-          // 100k+: log scale, 1e5 -> 2, 1e6 -> 3, 1e7 -> 4
-          return D.log10(value).toNumber() - 3;
-        }
-
         const upg = Upgrades['#35']
         const lvl = upg.Levels[0]
+        const crystals = Currencies.Crystals
 
         function update() {
-          const boost = getMultiplier(Currencies.Crystals.Value)
-          lvl.Description = <><CurrencyRow name="Crystals" stateName="crymon" /> crystals boost: {cur('Money', boost.toFixed(2) + 'x')}</>
+          const boost = getMultiplier(crystals.Value)
+          lvl.Description = <>{cur('Crystals', crystals.Formatted)} crystals boost: {cur('Money', boost.toFixed(2) + 'x')}</>
           changeMulti('Money', 'crymon', boost)
           upg.setState?.('refresh')
         }
@@ -843,8 +847,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         addLvlsToUpg('#26', 2, {
           Cost: (i) => {
             return {
-              'Money': Math.round(1_000 ** i),
-              'Crystals': Math.round(1_500 ** i),
+              'Money': r(1_000 ** i),
+              'Crystals': r(1_500 ** i),
             }
           },
           OnBought: () => () => setGameState('CBMinus', (prev: number) => prev - 0.035),
@@ -881,32 +885,26 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Money': 1_000_000,
       },
       OnBought() {
-        function getMultiplier(value: D): number {
-          if (value.lte(0) || value.isNaN()) return 0;
-          // 0..100k: linear 1 -> 2
-          if (value.lt(100_000)) return 1 + value.div(100_000).toNumber();
-          // 100k+: log scale, 1e5 -> 2, 1e6 -> 3, 1e7 -> 4
-          return D.log10(value).toNumber() - 3;
-        }
-        
         const upgFif = Upgrades['#50']
         const lvlFif = upgFif.Levels[0]
 
         const upg = Upgrades['#49']
         const lvl = upg.Levels[0]
 
+        const money = Currencies.Money
+
         function update() {
           lvlFif.Description = <>
-            <Currency id='Money' text={formatCurrency(Currencies.Money.Value)} size={6} className="tabular-nums tracking-tighter" />
+            <Currency id='Money' text={money.Formatted} size={6} className="tabular-nums tracking-tighter" />
             <span className="text-xl font-bold">&#8201;{" =>"}</span>
-            <Currency id='Crimson money' text={formatCurrency(Currencies.Money.Value.div(100000))} size={6} className="tabular-nums tracking-tighter" />
+            <Currency id='Crimson money' text={formatCurrency(getCrimsonGain())} size={6} className="tabular-nums tracking-tighter" />
             Buying this upgrade will make you lose all your basic currencies and upgrades up until
             this point (upgrades from #1 to #50).
           </>
           upgFif.setState?.('refresh')
 
-          const boost = getMultiplier(Currencies.Money.Value)
-          lvl.Description = <>{cur('Money', formatCurrency(Currencies.Money.Value))} money boost: {cur('Money', boost.toFixed(2) + 'x')}</>
+          const boost = getMultiplier(money.Value)
+          lvl.Description = <>{cur('Money', money.Formatted)} money boosts: {cur('Money', boost.toFixed(2) + 'x')}</>
           changeMulti('Money', 'monmon', boost)
           upg.setState?.('refresh')
         }
@@ -932,7 +930,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         for (let i = 1; i <= 19; i++) { setLevel('#' + i, 0) }
         for (let i = 20; i <= 22; i++) { setLevel('#' + i + 'A', 0); setLevel('#' + i + 'B', 0) }
         for (let i = 23; i <= 50; i++) { setLevel('#' + i, 0) }
-        addCurrencyCustom('Crimson money', Currencies.Money.Value.div(1000))
+        addCurrencyCustom('Crimson money', getCrimsonGain())
         setCurrency('Money', D(0))
         setCurrency('Crystals', D(0))
       },
@@ -1105,7 +1103,7 @@ function setLevel(id: string, level: number, loaded: boolean = false) {
 
   BoughtUpgrades[id] = targetLvl
   localStorage.setItem('boughtUpgrades', JSON.stringify(BoughtUpgrades))
-  
+
   const run = (i: number, action: () => void) => {
     try { action() }
     catch (e) {

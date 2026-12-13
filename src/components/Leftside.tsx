@@ -1,10 +1,43 @@
 import Decimal from 'decimal.js';
-import { useEffect, useState } from 'react';
-import { Currencies, setCurrency, type CurrencyName } from '../scripts/currencies.ts';
+import { useEffect, useRef, useState } from 'react';
+import { Currencies, formatCurrency, getPer, setCurrency, type CurrencyName } from '../scripts/currencies.ts';
 import { setLevel } from '../scripts/upgrades.tsx';
-import CurrencyRow from './CurrencyRow.tsx';
 
 import arrowUp from '/src/assets/images/arrow-up.svg'
+import Currency from './Currency.tsx';
+
+function CurrencyRow({ name }: { name: CurrencyName }) {
+  const currency = Currencies[name]
+
+  const [state, setState] = useState(() => formatCurrency(currency.Value))
+  const [perSecond, setPerSecond] = useState(() => formatCurrency(getPer(name)))
+  const hoveredRef = useRef(false)
+
+  currency.setState = (value: React.SetStateAction<string>) => {
+    setState(value)
+    if (hoveredRef.current) setPerSecond(formatCurrency(getPer(name)))
+  }
+
+  return (
+    <div
+      className="group flex justify-between items-center gap-2 cursor-default"
+      onPointerEnter={() => {
+        hoveredRef.current = true
+        setPerSecond(formatCurrency(getPer(name)))
+      }}
+      onPointerLeave={() => { hoveredRef.current = false }}
+    >
+      <Currency id={name} text={state} size={5.5} />
+      <span
+        className={`text-xs font-semibold whitespace-nowrap shrink-0 mr-2 mt-0.5
+        opacity-0 -translate-x-1 transition-[opacity,translate] duration-500
+        group-hover:opacity-100 group-hover:translate-x-0 ${currency.className}`}
+      >
+        +{perSecond}/s
+      </span>
+    </div>
+  )
+}
 
 function CurrencyList(
   { name, currencies }: { name: string, currencies: CurrencyName[] }
@@ -57,9 +90,6 @@ function CurrencyList(
             <CurrencyRow
               key={currencyName}
               name={currencyName}
-              stateName={'left'}
-              size={5.5}
-              showPer
             />
           ))}
         </div>
