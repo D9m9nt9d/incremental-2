@@ -203,9 +203,10 @@ function Basic() {
         <Upgrade className="mt-2 mr-20" id='#35' />
         <Upgrade className="mr-20" id='#31' />
       </Row>
-      <Row className="mt-15">
-        <Upgrade className="ml-63" id='#37' />
-        <Upgrade className="ml-17" id='#36' />
+      <Row className="mt-13">
+        <Upgrade className="mt-2 mr-15" id='#37A' />
+        <Upgrade className="mr-15" id='#37' />
+        <Upgrade id='#36' />
       </Row>
       <Upgrade className="mt-10 ml-50" id='#38' />
       <Upgrade className="mt-10 mr-50" id='#39' />
@@ -222,6 +223,11 @@ function Basic() {
       <Row className="items-center">
         <Upgrade className="mt-15 ml-50" id='#50' size={7} height={10} />
         <Upgrade className="mt-15 ml-15" id='#51' />
+      </Row>
+      <Row className="items-center mt-15 gap-15">
+        <Upgrade className="ml-10" id='#52' />
+        <Upgrade id='#53' />
+        <Upgrade id='#54' />
       </Row>
     </div>
   )

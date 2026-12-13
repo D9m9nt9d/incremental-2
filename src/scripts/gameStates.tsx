@@ -78,6 +78,7 @@ const gameStates = defineGameStates({
         }, 100)
       } else {
         clearInterval(this.other)
+        setGameState('BMBpercents', 0)
       }
     }
   },
@@ -94,8 +95,12 @@ const gameStates = defineGameStates({
   HasCM: {
     value: false,
     onChanged(value) {
-      if (value) gameStates.CSTiming.onChanged?.(gameStates.CSTiming.value)
-      else clearInterval(gameStates.CSTiming.other)
+      if (value) { 
+        gameStates.CSTiming.onChanged?.(gameStates.CSTiming.value) }
+      else {
+        clearInterval(gameStates.CSTiming.other)
+        setGameState('Crystals', [])
+      }
     }
   },
   Crystals: { value: [] },
@@ -130,6 +135,7 @@ const gameStates = defineGameStates({
         }, 100)
       } else {
         clearInterval(this.other)
+        setGameState('CBpercents', 0)
       }
     }
   },

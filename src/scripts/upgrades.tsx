@@ -3,7 +3,7 @@ import type { ReactNode } from "react"
 
 import { addBase, addCurrencyCustom, addMulti, changeMulti, Currencies, deleteMulti, formatCurrency, setCurrency, type CurrencyName } from "./currencies.ts"
 import { deletePin, pinIfNotPinned } from "./scrollables.ts"
-import { intervals, setGameState } from "./gameStates.tsx"
+import { getGameState, intervals, setGameState } from "./gameStates.tsx"
 
 import Currency from "../components/Currency.tsx"
 import Row from "../components/Row.tsx"
@@ -223,7 +223,10 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         Description: <>Auto click money boosting machine</>,
         Cost: { 'Money': 499 },
         OnBought() {
-          intervals['#7'] = () => setGameState('BMBpercents', (prev: any) => Math.min(prev + 7, 100))
+          intervals['#7'] = () => {
+            if (!getGameState('HasMBM')) return
+            setGameState('BMBpercents', (prev: any) => Math.min(prev + 7, 100))
+          }
         },
         OnRemoved() {
           delete intervals['#7']
@@ -791,12 +794,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         'Money': 20_000,
         'Crystals': 100_000,
       },
-      OnBought() {
-        addBase('XP', 1)
-      },
-      OnRemoved() {
-        addBase('XP', -1)
-      }
+      OnBought: () => addBase('XP', 1),
+      OnRemoved: () => addBase('XP', -1),
     })],
     LoadPriority: 1,
     Requirements: ['#34'], Unlocks: [],
@@ -861,6 +860,18 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     })],
     LoadPriority: 5,
     Requirements: ["#35", "#31"], Unlocks: [],
+  },
+
+  '#37A': {
+    Label: '$$$',
+    FallbackDescription: <>Plus{cur('Money', '10')} base</>,
+    Levels: [level({
+      Cost: { 'Money': 500_000_000 },
+      OnBought: () => addBase('Money', 10),
+      OnRemoved: () => addBase('Money', 10),
+    })],
+    LoadPriority: 1,
+    Requirements: ['#35'], Unlocks: []
   },
 
   '#37': PlusCurUpg("#35", 1),
@@ -930,6 +941,8 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         for (let i = 1; i <= 19; i++) { setLevel('#' + i, 0) }
         for (let i = 20; i <= 22; i++) { setLevel('#' + i + 'A', 0); setLevel('#' + i + 'B', 0) }
         for (let i = 23; i <= 50; i++) { setLevel('#' + i, 0) }
+        setLevel('#37A', 0)
+        
         addCurrencyCustom('Crimson money', getCrimsonGain())
         setCurrency('Money', D(0))
         setCurrency('Crystals', D(0))
@@ -938,7 +951,7 @@ const Upgrades: { [key: string]: UpgradeItem } = {
         Upgrades['#50'].Levels[0].Description = null
       },
     })],
-    LoadPriority: 10,
+    LoadPriority: 0,
     Requirements: ["#49"], Unlocks: [],
   },
 
@@ -954,6 +967,64 @@ const Upgrades: { [key: string]: UpgradeItem } = {
     })],
     LoadPriority: 10,
     Requirements: ["#49"], Unlocks: [],
+  },
+
+  // Crimson upgs
+
+  '#52': {
+    Label: 'Faster millions',
+    FallbackDescription: <>Divide {id('#37A', "#37A's")} cost by 1K</>,
+    Levels: [level({
+      Cost: { 'Crimson money': 20 },
+      OnBought: () => multUpgLvl('#37A', 1 / 1000, 1),
+      OnRemoved: () => multUpgLvl('#37A', 1000, 1),
+    })],
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+
+  '#53': {
+    Label: 'Decent boost',
+    FallbackDescription: <>{cur('Money', '1.1x')} money gain</>,
+    Levels: levels(5, {
+      Cost: (i) => {
+        return {
+          'Crimson money': 20 + (i * 15)
+        }
+      },
+      OnBought: () => () => addMulti('Money', 1.1),
+      OnRemoved: () => () => addMulti('Money', 1 / 1.1),
+    }),
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+
+  '#54': {
+    Label: 'Quick start',
+    FallbackDescription: <>Plus{cur('Money', '0.01')} base</>,
+    Levels: levels(10, {
+      Cost: (i) => {
+        return {
+          'Crimson money': 5 + (i * 5)
+        }
+      },
+      OnBought: () => () => addBase('Money', 0.01),
+      OnRemoved: () => () => addBase('Money', 0.01),
+    }),
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
+  },
+
+  '#6-XP': {
+    Label: 'XP gathering 4',
+    Levels: [level({
+      Description: <>Plus {cur('XP', '1')} per second.</>,
+      Cost: { 'Crimson money': 50 },
+      OnBought: () => addBase('XP', 1),
+      OnRemoved: () => addBase('XP', -1),
+    })],
+    LoadPriority: 1,
+    Requirements: [], Unlocks: [],
   },
 
   // Secondary board
