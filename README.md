@@ -8,13 +8,23 @@ On the left side you should see your currencies, like
 <img height="20px" src="src/assets/images/crystal.svg" alt="Crystal icon" align="absmiddle"/>crystals
 or <img height="20px" src="src/assets/images/xp.svg" alt="XP icon" align="absmiddle"/>XP.
 <br/><br/>
-<img height="240px" src="https://github.com/user-attachments/assets/60ce07ca-3cfe-4a96-81b9-b1c31c466118" alt="Image of the left side of the website"/>
+<img height="250px" alt="image" src="https://github.com/user-attachments/assets/9084cd62-2092-4015-8fec-4d8db0a944fc" alt="Image of the left side of the website"/>
 <br/><br/>
 In the middle you should see upgrades, the main part of the game
 <br/><br/>
-<img height="240px" src="src/assets/showcase/gs-middle.png" alt="Image of the middle of the website"/>
+<img height="320px" align="absmiddle" src="src/assets/showcase/gs-middle.png" alt="Image of the middle of the website"/>
+<img height="320px" align="absmiddle" alt="image" src="https://github.com/user-attachments/assets/7d1e33a0-7f91-44c5-989a-ac9c90ef646d" />
 <br/><br/>
-you buy those upgrades to boost your currencies gain, like every incremental game.
+you buy those upgrades to boost your currencies gain, like every incremental game.<br>
+Some upgrades get pinned on the right sidebar so you can easily access them.<br/>
+<br/>
+<img height="250px" align="top" src="https://github.com/user-attachments/assets/7f8cbed7-6809-49fd-9e06-40c2a54a645d" />
+<img height="180px" align="top" src="https://github.com/user-attachments/assets/9f053e2a-61da-4178-aaf2-9b060e4716bc" />
+<br/><br/>
+After a while you will have to reset your upgrades to get other currencies, that will help you automate buying upgrades or give permanent boosts.
+<br/><br/>
+<img height="400px" align="absmiddle" alt="image" src="https://github.com/user-attachments/assets/31a10404-9369-4af6-a9ee-fea9d41eb0c1" />
+<img height="300px" align="absmiddle" hspace=10 alt="image" src="https://github.com/user-attachments/assets/ef7ffea0-00c9-44a1-bdf4-dd9560c1b5fc" />
 <br/><br/>
 
 > [!NOTE]
@@ -25,38 +35,8 @@ you buy those upgrades to boost your currencies gain, like every incremental gam
 > Right click (long click on mobile) to buy maximum amount of levels you can afford.<br/>
 
 > [!Important]
-> Right click (long click on mobile) the "Basic" category on the right sidebar to open the testing menu.<br/><br/>
-> <img width="200px" alt="image" src="https://github.com/user-attachments/assets/786cbe2c-10d2-4598-aa64-9538cb2af223" />
+> Right click (long click on mobile) the "Basic" category on the right sidebar to open the testing menu.<br/>
 
 <br/>
 P.S: Its my first time using Vite, React and tailwind.
 <br/>
-
-### How it works:
-Currencies is a dictionary where each key is the currency name and the value is the currency properties.<br/>
-All currencies have:
-- Icon: image of the currency
-- ClassName: style of the currency
-- Base: How much should currency increment when addCurrency is called
-- Multis: Multiplies the base
-- ActiveMultis: Also multiplies the base, the difference is that Multis is a single number, while ActiveMultis is a dictionary where each key is a string and each value is a constantly changing number
-- Per: Base multiplied by Multis
-- Value: How much of this currency you currently have
-
-<br/>
-
-Upgrades is a dictionary where each key is the id and value is the upgrade properties.<br/>
-Each upgrade has:
-- Label
-- Requirements
-- Levels
-
-<br/>
-
-Each level can have:
-- Description
-- Cost
-- CostLabel: optional, overrides cost
-- Check: optional, function that returns true or false, and if its false you can't buy the upgrade
-- OnBought: required function that has two parameters: loaded and level. Loaded is true if the upgrade wasn't bought but reloaded (for example when you reload the page).
-- OnRemoved: required function that has one parameter: level.
